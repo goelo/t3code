@@ -608,15 +608,17 @@ describe("extendReplacementRangeForTrailingSpace", () => {
   });
 });
 
-describe("side chat slash commands", () => {
+describe("slash commands that act on the thread", () => {
   it("are not offered after the start of a message", () => {
-    const items = (["side", "btw", "clear", "model"] as const).map((command) => ({
-      id: `slash:${command}`,
-      type: "slash-command" as const,
-      command,
-      label: `/${command}`,
-      description: "",
-    }));
+    const items = (["side", "btw", "clear", "plan", "default", "model"] as const).map(
+      (command) => ({
+        id: `slash:${command}`,
+        type: "slash-command" as const,
+        command,
+        label: `/${command}`,
+        description: "",
+      }),
+    );
     expect(slashCommandItemsForPromptPosition(items, false).map((item) => item.id)).toEqual([
       "slash:model",
     ]);

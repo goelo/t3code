@@ -2,6 +2,7 @@ import type { ClientSettings } from "@t3tools/contracts/settings";
 import type {
   AssistantCitation,
   EnvironmentId,
+  ProviderInteractionMode,
   ResolvedKeybindingsConfig,
 } from "@t3tools/contracts";
 import type { ComposerPathSearchTarget } from "@t3tools/client-runtime/state/threads";
@@ -26,7 +27,7 @@ import {
 } from "./keybindings";
 
 export type ComposerTriggerKind = "path" | "pull-request" | "slash-command" | "skill";
-export type ComposerSlashCommand = "model" | "side" | "btw" | "clear";
+export type ComposerSlashCommand = "model" | "side" | "btw" | "clear" | ProviderInteractionMode;
 export type ComposerSubmissionIntent = "foreground" | "background" | "alternate";
 
 export interface ComposerTrigger {
@@ -34,6 +35,13 @@ export interface ComposerTrigger {
   query: string;
   rangeStart: number;
   rangeEnd: number;
+}
+
+export function parseComposerInteractionMode(text: string): ProviderInteractionMode | null {
+  const command = text.trim().toLowerCase();
+  if (command === "/plan") return "plan";
+  if (command === "/default") return "default";
+  return null;
 }
 
 export function isPathSuggestionCurrent(

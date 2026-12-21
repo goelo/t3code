@@ -2154,7 +2154,14 @@ export default function ChatView(props: ChatViewProps) {
       }
     }
 
-    if (input.interactionMode !== serverThread.interactionMode) {
+    // A setting acknowledged on the previous send may not have reached the shell yet.
+    const draftInteractionMode = useComposerDraftStore
+      .getState()
+      .getComposerDraft(composerDraftTarget)?.interactionMode;
+    if (
+      input.interactionMode !== serverThread.interactionMode ||
+      input.interactionMode === draftInteractionMode
+    ) {
       result = mapAtomCommandResult(
         await setThreadInteractionMode({
           environmentId,

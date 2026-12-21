@@ -29,6 +29,7 @@ import type {
   EnvironmentId,
   ModelSelection,
   ProjectId,
+  ProviderInteractionMode,
   PreviewAnnotationPayload,
   ThreadContextRecord,
   EnvironmentContextRecord,
@@ -86,6 +87,7 @@ import {
   formatAssistantCitationForComposer,
   isPathSuggestionCurrent,
   extendReplacementRangeForTrailingSpace,
+  parseComposerInteractionMode,
   replaceTextRange,
 } from "../../composer-logic";
 import { DEFAULT_COMPOSER_PLACEHOLDER } from "../../composerPlaceholder";
@@ -261,7 +263,12 @@ import { useManagedPolicy } from "../../state/managedPolicy";
 import { hasProviderSetup } from "./ProviderStatusBanner";
 import { type AppModelOption, getAppModelOptionsForInstance } from "../../modelSelection";
 import type { UnifiedSettings } from "@t3tools/contracts/settings";
-import { isVideoAttachment, type SessionPhase, type Thread } from "../../types";
+import {
+  DEFAULT_INTERACTION_MODE,
+  isVideoAttachment,
+  type SessionPhase,
+  type Thread,
+} from "../../types";
 import { type ComposerPromptHistoryPosition } from "./composerPromptHistory";
 import { usePendingUserInputDraft } from "./usePendingThreadRequests";
 import type { PendingApproval, PendingUserInput, TimelineEntry } from "../../session-logic";
@@ -296,6 +303,7 @@ import {
   useSubmitAfterPreparingImages,
 } from "./preparingComposerImages";
 import { ComposerControlsBar } from "./ComposerControlsBar";
+import { ComposerControl } from "./ComposerControl";
 import { composerCommandKeyHandler } from "./composerCommandKey";
 import { usePromptSuggestion } from "./usePromptSuggestion";
 import { useFreshSessionArmed } from "./freshSessionArms";
@@ -356,6 +364,7 @@ export interface ChatComposerHandle {
     multipleModelSelections: ReadonlyArray<ModelSelection> | null;
     providerAvailable: boolean;
     selectedProvider: ProviderDriverKind;
+    interactionMode: ProviderInteractionMode;
     selectedModel: string;
     selectedProviderModels: ReadonlyArray<ServerProvider["models"][number]>;
     shownPendingApprovalIds: ReadonlyArray<RuntimeRequestId>;
@@ -530,7 +539,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     isRevertingCheckpoint = false,
     sendDisabledReason: externalSendDisabledReason,
     isPreparingWorktree,
-    canSteer,
+    canSteer: providerCanSteer,
     environmentUnavailable,
     activePendingApproval: incomingPendingApproval,
     pendingApprovals,
@@ -968,6 +977,17 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         (multipleModelSelections === null ? providerSendBlockReason : null)));
   const isSendDisabled = sendDisabledReason !== null;
   const selectedProviderStatus = selectedProviderEntry?.snapshot ?? null;
+  const planModeSupported =
+    selectedProviderStatus?.showInteractionModeToggle === true && multipleModelSelections === null;
+  const planModeAvailable =
+    planModeSupported &&
+    canOperateThread &&
+    pendingUserInputs.length === 0 &&
+    !isEditingQueuedMessage;
+  const interactionMode = planModeSupported
+    ? (composerDraft.interactionMode ?? activeThread?.interactionMode ?? DEFAULT_INTERACTION_MODE)
+    : DEFAULT_INTERACTION_MODE;
+  const canSteer = providerCanSteer && interactionMode !== "plan";
   const selectedProviderSkills = selectedProviderStatus
     ? resolveProviderSkillsForCwd(selectedProviderStatus, gitCwd)
     : NO_PROVIDER_SKILLS;
@@ -1163,6 +1183,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     sideChatAvailable: props.sideChatAvailable === true,
     sideChatDisabledReason: props.sideChatDisabledReason ?? null,
     freshSessionAvailable: props.onFreshSession !== undefined,
+    planModeAvailable,
     compactSlashCommandAvailable,
     selectedProvider,
     selectedProviderSkills,
@@ -1960,6 +1981,26 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     };
   };
 
+  const changeInteractionMode = (mode: ProviderInteractionMode) => {
+    if (mode === interactionMode) return;
+    // A queued turn gets the thread's mode when it starts.
+    if (
+      isSendBusy ||
+      phase === "running" ||
+      phase === "connecting" ||
+      props.activeThreadRuns.some((run) => run.status === "queued")
+    ) {
+      toastManager.add({
+        type: "info",
+        title: gt("Wait for active and queued messages before switching modes."),
+      });
+      return;
+    }
+    const draftStore = useComposerDraftStore.getState();
+    draftStore.setInteractionMode(composerDraftTarget, mode);
+    if (routeKind === "draft")
+      draftStore.setDraftThreadContext(composerDraftTarget, { interactionMode: mode });
+  };
   const { onUsageLimitsCommand } = props;
   const onSelectComposerItem = (item: ComposerCommandItem) => {
     if (composerSelectLockRef.current) return;
@@ -1986,6 +2027,17 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       return;
     }
     if (item.type === "slash-command") {
+      if (item.command === "plan" || item.command === "default") {
+        if (!planModeAvailable || trigger.rangeStart !== 0) return;
+        const applied = applyPromptReplacement(trigger.rangeStart, trigger.rangeEnd, "", {
+          expectedText: snapshot.value.slice(trigger.rangeStart, trigger.rangeEnd),
+        });
+        if (applied) {
+          setComposerHighlightedItemId(null);
+          changeInteractionMode(item.command);
+        }
+        return;
+      }
       if (item.command === "model") {
         const applied = applyPromptReplacement(trigger.rangeStart, trigger.rangeEnd, "", {
           expectedText: snapshot.value.slice(trigger.rangeStart, trigger.rangeEnd),
@@ -2208,6 +2260,15 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     if (submissionBlocked || !readEnvironmentScope(environmentId, AuthOrchestrationOperateScope)) {
       event?.preventDefault();
       return false;
+    }
+    const modeCommand = planModeAvailable ? parseComposerInteractionMode(promptRef.current) : null;
+    if (modeCommand !== null && !composerDraftHasUserContent({ ...composerDraft, prompt: "" })) {
+      event?.preventDefault();
+      const snapshot = readComposerSnapshot();
+      if (applyPromptReplacement(0, snapshot.value.length, "", { expectedText: snapshot.value })) {
+        changeInteractionMode(modeCommand);
+      }
+      return true;
     }
     // Sending now would leave a still-compressing image out of the turn, so wait for it.
     if (
@@ -3319,6 +3380,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
           multipleModelSelections !== null ||
           (!noProviderAvailable && providerSendBlockReason === null),
         selectedProvider,
+        interactionMode,
         selectedModel,
         selectedProviderModels,
       }),
@@ -3382,6 +3444,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       providerSendBlockReason,
       selectedPromptEffort,
       selectedProvider,
+      interactionMode,
       selectedProviderModels,
       compactThreadContextStable,
     ],
@@ -3870,6 +3933,19 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
               >
                 {composerAddControl && !dictationTakesFooter ? (
                   <div className="me-2">{composerAddControl}</div>
+                ) : null}
+                {planModeAvailable && interactionMode === "plan" && !dictationTakesFooter ? (
+                  <ComposerControl
+                    size="xs"
+                    aria-pressed
+                    aria-label={gt("Exit plan mode")}
+                    onClick={() => {
+                      changeInteractionMode("default");
+                      scheduleComposerFocus();
+                    }}
+                  >
+                    {gt("Plan mode")}
+                  </ComposerControl>
                 ) : null}
                 {enhancedDesktop &&
                 props.enhancerUsage &&
