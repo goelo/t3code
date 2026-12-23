@@ -1,0 +1,23 @@
+apps/web/src/components/Sidebar.logic.ts
+  s_5c26c71147642d::t_d1397575111cf5 1513
+apps/web/src/components/chat/MessagesTimeline.logic.ts
+  s_5c26c71147642d::t_7306ad5d3eada5 700
+knip.jsonc
+  s_5c26c71147642d::t_d7aa4b98d654a1 32-33
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6b50a1884322bddb3cab59422cc75ca2056421e8",
+  "prompts": {},
+  "sessions": {
+    "s_5c26c71147642d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "79ee7018-c2cc-486a-86a9-31dc00369aa1",
+        "model": "unknown"
+      },
+      "human_author": "morganli <morganli@didiglobal.com>"
+    }
+  }
+}

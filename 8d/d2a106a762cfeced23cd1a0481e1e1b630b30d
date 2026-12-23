@@ -1,0 +1,135 @@
+apps/mobile/generated-uniwind-theme-names.json
+  s_5c26c71147642d::t_9698df438ff068 11-13
+apps/mobile/generated-uniwind-themes.css
+  s_5c26c71147642d::t_a2ceb2cb387b0a 1897-2222
+apps/mobile/uniwind-types.d.ts
+  s_5c26c71147642d::t_b3827a905a5bc1 6
+apps/server/src/checkpointing/CheckpointStore.test.ts
+  s_5c26c71147642d::t_3137b5e670f015 294,329,390-408,423-424,469
+apps/server/src/checkpointing/Diffs.test.ts
+  s_5c26c71147642d::t_aee6da3ac198f4 9-10,27-41,48-49,58,61-90
+apps/server/src/checkpointing/Diffs.ts
+  s_5c26c71147642d::t_01cf9b9e3f2e26 3,9-16,20,24-30,45
+apps/server/src/orchestration-v2/CheckpointService.ts
+  s_5c26c71147642d::t_cb3edcdc59faa9 512
+apps/server/src/vcs/GitVcsDriver.ts
+  s_5c26c71147642d::t_1c540337c0e6a5 2114
+apps/web/index.html
+  s_5c26c71147642d::t_a77bff3b4f6c4c 125-138,155
+apps/web/src/appearanceFonts.ts
+  s_5c26c71147642d::t_1cbf349ee2a245 79-80
+apps/web/src/closedViewStore.ts
+  s_5c26c71147642d::t_a087d6487012a2 49-51
+apps/web/src/components/ChatMarkdown.tsx
+  s_5c26c71147642d::t_6d7b1333065a3c 1775,1844-1854
+apps/web/src/components/ChatView.browser.test.tsx
+  s_5c26c71147642d::t_d429f993143156 243-247
+apps/web/src/components/RightPanelTabs.tsx
+  s_5c26c71147642d::t_84f5e66f514b3f 47,618-619,712-713
+apps/web/src/components/chat/ChangedFilesTree.tsx
+  s_5c26c71147642d::t_fbe173eb859a70 62
+apps/web/src/components/chat/ChatComposer.tsx
+  s_5c26c71147642d::t_db1040d2f08744 3690
+apps/web/src/components/chat/ComposerCodeBlockNodeView.tsx
+  s_5c26c71147642d::t_e66f40ce1aab9d 47
+apps/web/src/components/chat/ComposerPrimaryActions.tsx
+  s_5c26c71147642d::t_42facbe45ad3a5 163,437,440
+apps/web/src/components/chat/DraftHeroHeadline.tsx
+  s_5c26c71147642d::t_91d58e0fbcaeaa 361
+apps/web/src/components/chat/FileArtifactCards.logic.test.ts
+  s_5c26c71147642d::t_c4fc33162bbf2c 1-17
+apps/web/src/components/chat/FileArtifactCards.logic.ts
+  s_5c26c71147642d::t_8b8141d48c49b8 1-13
+apps/web/src/components/chat/FileArtifactCards.tsx
+  s_5c26c71147642d::t_101d692fc9e534 1-233
+apps/web/src/components/chat/MarkdownCodeBlock.tsx
+  s_5c26c71147642d::t_e5213b13e85ca4 2,67,74,79,114-115,117-119,129,141,193-197,242,260,268-287
+apps/web/src/components/chat/MessagesTimeline.browser.test.tsx
+  s_5c26c71147642d::t_af59a28df7cdf6 377
+apps/web/src/components/chat/MessagesTimeline.logic.test.ts
+  s_5c26c71147642d::t_1f342bbb1a1f8c 20,42-43,2469-2644
+apps/web/src/components/chat/MessagesTimeline.logic.ts
+  s_5c26c71147642d::t_fab5213496bab3 22,75,207-221,614-620,719-728,787-846,2044-2048,2303-2305,2325-2332,2538-2541,2971-2976
+apps/web/src/components/chat/MessagesTimeline.tsx
+  s_5c26c71147642d::t_65a348ff358d41 10-11,1701-1702,1753,1914,1922-1925,1931-1936
+apps/web/src/components/chat/RightPanelSurfaceContent.tsx
+  s_5c26c71147642d::t_cf6bfe3aef9083 38,227-232
+apps/web/src/components/chat/SnippetPanel.tsx
+  s_5c26c71147642d::t_1eb6b5da99e492 1-41
+apps/web/src/components/chat/ThreadDetailsCard.browser.test.tsx
+  s_5c26c71147642d::t_845f8afa6194dc 25-26
+apps/web/src/components/chat/ThreadDetailsPanel.browser.test.tsx
+  s_5c26c71147642d::t_263fa348ef87ee 119
+apps/web/src/components/chat/TimelineAssistantRows.tsx
+  s_5c26c71147642d::t_ffd9fc4de7a9d7 6-7,19,42-46,74,141,484-488,507-522,524-570
+apps/web/src/components/chat/TimelineUserMessageRow.tsx
+  s_5c26c71147642d::t_a78136b7388cfc 1305
+apps/web/src/components/chat/TimelineWorkEntryRow.tsx
+  s_5c26c71147642d::t_6b445a95e29594 40,45-46,206,408-410,412,415,505-509,557,579
+apps/web/src/components/chat/TimelineWorkGroupRows.tsx
+  s_5c26c71147642d::t_31094007e779f3 2,452-465,468-470,474-477,619-621,740-743
+apps/web/src/components/chat/WorkLog.tsx
+  s_5c26c71147642d::t_6cbfdb12fffa6b 9,30,42-44,49-52,60-95,132-133,148-154,159-162,172-173,176-200,237
+apps/web/src/components/clerk/clerkAppearance.test.ts
+  s_5c26c71147642d::t_05046282defcc8 4,50
+apps/web/src/components/settings/ThemeSettings.tsx
+  s_5c26c71147642d::t_b6b1d153cb361e 26,65
+apps/web/src/components/sidebar/SidebarListMarkers.tsx
+  s_5c26c71147642d::t_ac8f12c2fb004a 106,166-172,191
+apps/web/src/components/ui/collapsible-section-header.tsx
+  s_5c26c71147642d::t_7270401020fed9 31-32,45-49
+apps/web/src/i18n/translations/de.json
+  s_5c26c71147642d::t_cac0bb18153b17 3147,3159,3590-3599,3690,3692,3762-3763,3772
+apps/web/src/i18n/translations/en.json
+  s_5c26c71147642d::t_0143f646d75f66 3146,3158,3589-3598,3689,3691,3761-3762,3771
+apps/web/src/i18n/translations/es.json
+  s_5c26c71147642d::t_cdeb9c1d615b64 3146,3158,3589-3598,3689,3691,3759-3760,3769
+apps/web/src/i18n/translations/fr.json
+  s_5c26c71147642d::t_f0111987a0ea92 3146,3158,3589-3598,3689,3691,3760-3761,3770
+apps/web/src/i18n/translations/ja.json
+  s_5c26c71147642d::t_c0794578b4e796 3144,3156,3585-3594,3684,3686,3753-3754,3763
+apps/web/src/i18n/translations/ko.json
+  s_5c26c71147642d::t_cf19e041234095 3145,3157,3585-3594,3684,3686,3753-3754,3763
+apps/web/src/i18n/translations/pt-BR.json
+  s_5c26c71147642d::t_42ad603e6652f7 3146,3158,3589-3598,3689,3691,3760-3761,3770
+apps/web/src/i18n/translations/ru.json
+  s_5c26c71147642d::t_f2ba5fd1f49a28 3146,3158,3589-3598,3689,3691,3760-3761,3770
+apps/web/src/i18n/translations/sv.json
+  s_5c26c71147642d::t_465e222e0256d3 3146,3158,3589-3598,3689,3691,3760-3761,3770
+apps/web/src/i18n/translations/zh.json
+  s_5c26c71147642d::t_67629bd2cb41a8 3150,3162,3594-3603,3694,3696,3764-3765,3774
+apps/web/src/index.css
+  s_5c26c71147642d::t_cc46281ed3acef 131,275,283-284,1185,1187,1232,1570-1606,2267-2277,2304-2399
+apps/web/src/reopenClosedView.ts
+  s_5c26c71147642d::t_452d0f16d119bb 167-169
+apps/web/src/rightPanelStore.test.ts
+  s_5c26c71147642d::t_35b1a9cf1eff7f 60-94,738,752-764
+apps/web/src/rightPanelStore.ts
+  s_5c26c71147642d::t_6f47ec2c318cd5 28,32-37,106-110,166,168,231,247,249,254,379-391,434,728-729,842-854,1329-1333,1338
+apps/web/src/themeBoot.test.ts
+  s_5c26c71147642d::t_97f042e1e17dd1 3-4,312
+apps/web/src/themePalette.ts
+  s_5c26c71147642d::t_a9cb35c910972b 12,40-48
+docs/operations/mobile-app-store-screenshots.md
+  s_5c26c71147642d::t_c00f5dc1f396a2 59,62
+docs/user/thread-sidebar.md
+  s_5c26c71147642d::t_90bed7cb5b8ee0 298-301
+packages/shared/src/themePalettes.ts
+  s_5c26c71147642d::t_7d0eaa251816d3 1-8,920-1053,1060
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "8dd2a106a762cfeced23cd1a0481e1e1b630b30d",
+  "prompts": {},
+  "sessions": {
+    "s_5c26c71147642d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "79ee7018-c2cc-486a-86a9-31dc00369aa1",
+        "model": "unknown"
+      },
+      "human_author": "morganli <morganli@didiglobal.com>"
+    }
+  }
+}
