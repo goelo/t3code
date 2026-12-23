@@ -1,0 +1,31 @@
+apps/server/src/orchestration-v2/ProviderTurnStartService.test.ts
+  s_5c26c71147642d::t_c75c1a36f3f25c 405-411,436-437,447-450
+apps/server/src/project/ManagedProjectFolders.test.ts
+  s_5c26c71147642d::t_7b4178b9da44c0 155-197,414-416
+apps/server/src/project/ManagedProjectFolders.ts
+  s_5c26c71147642d::t_0348cfdab230ba 222-252,283-285
+apps/server/src/storageCleanup.test.ts
+  s_5c26c71147642d::t_fb4fd8ecd21a98 460
+apps/server/src/storageCleanup.ts
+  s_5c26c71147642d::t_2587133277833f 48,1102-1111
+apps/server/src/workspace/restoreMissingWorktree.ts
+  s_5c26c71147642d::t_6ae905470bd352 12,67-72
+apps/web/src/components/chat/useDraftEnvironmentRouting.browser.test.tsx
+  s_5c26c71147642d::t_3a98fce20266d4 32,50-52,56,318-355
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "526bf76820ee84c76baf943453e0a96f23a958ce",
+  "prompts": {},
+  "sessions": {
+    "s_5c26c71147642d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "79ee7018-c2cc-486a-86a9-31dc00369aa1",
+        "model": "unknown"
+      },
+      "human_author": "morganli <morganli@didiglobal.com>"
+    }
+  }
+}
