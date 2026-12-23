@@ -697,7 +697,7 @@ export interface StableMessagesTimelineRowsState {
   result: MessagesTimelineRow[];
 }
 
-export function workGroupId(timelineEntryId: string): string {
+function workGroupId(timelineEntryId: string): string {
   return `work-group:${timelineEntryId}`;
 }
 
