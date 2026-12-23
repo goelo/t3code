@@ -66,10 +66,6 @@ export class ScratchProjectError extends Schema.TaggedError<ScratchProjectError>
   }
 }
 
-/** Where No project threads keep their folders, whether or not this T3 home allows them. */
-export const scratchFolderRoot = (baseDir: string, path: Path.Path) =>
-  path.resolve(baseDir, "scratch");
-
 export type ScratchError = ScratchUnavailableError | ScratchFolderError | ScratchProjectError;
 
 // The spawner checks cwd before spawning, so NotFound from spawn itself means a missing executable.
@@ -223,6 +219,37 @@ const isGitMissing = (error: GitManagerServiceError) =>
   PlatformError.isPlatformError(error.cause.cause) &&
   error.cause.cause.reason._tag === "NotFound";
 
+export const resolveScratchFolderRoot = Effect.fnUntraced(function* (input: {
+  readonly baseDir: string;
+  readonly fileSystem: FileSystem.FileSystem;
+  readonly path: Path.Path;
+  readonly gitWorkflow: GitWorkflow.GitWorkflowService["Service"];
+}) {
+  const { baseDir, fileSystem, path, gitWorkflow } = input;
+  const repositoryRootOf = (cwd: string) =>
+    gitWorkflow.repositoryRoot(cwd).pipe(Effect.catchIf(isGitMissing, () => Effect.succeed(null)));
+  const repositoryRoot = yield* repositoryRootOf(baseDir);
+  if (repositoryRoot === null) return Result.succeed(path.resolve(baseDir, "scratch"));
+
+  // A data directory linked into a checkout can keep scratch beside the link, outside Git.
+  // A real data directory inside a checkout is still a development home.
+  if ((yield* fileSystem.lstat(baseDir)).type === "SymbolicLink") {
+    const fallback = `${path.resolve(baseDir)}-scratch`;
+    const entry = yield* fileSystem.lstat(fallback).pipe(
+      Effect.catchIf(
+        (error) => error.reason._tag === "NotFound",
+        () => Effect.succeed(null),
+      ),
+    );
+    if (entry === null || entry.type === "Directory") {
+      const probeDirectory = entry === null ? path.dirname(fallback) : fallback;
+      if ((yield* repositoryRootOf(probeDirectory)) === null) return Result.succeed(fallback);
+    }
+  }
+
+  return Result.fail(new ScratchUnavailableError({ baseDir, repositoryRoot }));
+});
+
 const make = Effect.gen(function* () {
   const config = yield* ServerConfig.ServerConfig;
   const fileSystem = yield* FileSystem.FileSystem;
@@ -252,21 +279,10 @@ const make = Effect.gen(function* () {
     }
   });
 
-  // Scratch inside a checkout would inherit its git status and checkpoints; require a data dir outside work trees.
   const [probe, invalidate] = yield* Effect.cachedInvalidateWithTTL(
-    gitWorkflow.repositoryRoot(config.baseDir).pipe(
-      Effect.catchIf(isGitMissing, () => Effect.succeed(null)),
-      Effect.flatMap(
-        (repositoryRoot): Effect.Effect<Result.Result<string, ScratchUnavailableError>> => {
-          if (repositoryRoot === null) {
-            return Effect.succeed(Result.succeed(scratchFolderRoot(config.baseDir, path)));
-          }
-          const unavailable = new ScratchUnavailableError({
-            baseDir: config.baseDir,
-            repositoryRoot,
-          });
-          return Effect.logWarning(unavailable.message).pipe(Effect.as(Result.fail(unavailable)));
-        },
+    resolveScratchFolderRoot({ baseDir: config.baseDir, fileSystem, path, gitWorkflow }).pipe(
+      Effect.tap((resolved) =>
+        Result.isFailure(resolved) ? Effect.logWarning(resolved.failure.message) : Effect.void,
       ),
     ),
     // A failed git check (say, a timeout on a busy machine) is not an answer; ask again next time.

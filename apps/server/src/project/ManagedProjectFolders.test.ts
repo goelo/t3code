@@ -152,6 +152,49 @@ it.effect("offers nothing, and says why once, when the data dir sits inside a Gi
   }).pipe(Effect.scoped, Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)));
 });
 
+it.effect("creates No project beside a data directory link that points inside a checkout", () =>
+  Effect.gen(function* () {
+    const fileSystem = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    const home = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-scratch-linked-home-" });
+    const checkout = path.join(home, "checkout");
+    const dataDirectory = path.join(checkout, ".t3");
+    yield* fileSystem.makeDirectory(dataDirectory, { recursive: true });
+    yield* git(checkout, ["init", "--quiet"]);
+    const baseDir = path.join(home, ".t3-enhancer");
+    yield* fileSystem.symlink(dataDirectory, baseDir);
+    const root = path.join(home, ".t3-enhancer-scratch");
+
+    yield* Effect.gen(function* () {
+      const scratch = yield* ManagedProjectFolders.ManagedProjectFolders;
+      const projects = yield* ProjectService.ProjectService;
+      assert.deepStrictEqual(yield* scratch.scratchRoot, Option.some(root));
+      const { projectId } = yield* scratch.ensureScratchProject;
+      assert.isTrue(yield* scratch.isScratchProject(projectId));
+      assert.equal((yield* scratch.ensureScratchProject).projectId, projectId);
+      const project = Option.getOrThrow(yield* projects.getById(projectId));
+      assert.equal(project.workspaceRoot, root);
+      const folder = Option.getOrThrow(
+        yield* scratch.folderForThread({
+          projectId,
+          threadId: ThreadId.make("thread-local"),
+          text: "Local draft",
+        }),
+      );
+      assert.equal(path.dirname(folder), root);
+      assert.equal((yield* git(folder, ["rev-parse", "--is-inside-work-tree"])).code, 128);
+      assert.isFalse(yield* fileSystem.exists(path.join(dataDirectory, "scratch")));
+    }).pipe(Effect.provide(layer(baseDir)));
+
+    // A fresh server must reject the fallback if it has since become a repository.
+    yield* git(root, ["init", "--quiet"]);
+    yield* Effect.gen(function* () {
+      const scratch = yield* ManagedProjectFolders.ManagedProjectFolders;
+      assert.isTrue(Option.isNone(yield* scratch.scratchRoot));
+    }).pipe(Effect.provide(layer(baseDir)));
+  }).pipe(Effect.scoped, Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
+);
+
 it.effect("offers a Scratch folder when Git is not installed", () =>
   withScratch(
     ({ baseDir }) =>
@@ -368,8 +411,9 @@ it.effect("still knows No project when its folder is the target of a symlinked S
       const fileSystem = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const root = yield* requireRoot;
-      const target = path.join(baseDir, "visible-chats");
-      yield* fileSystem.makeDirectory(target);
+      const targetPath = path.join(baseDir, "visible-chats");
+      yield* fileSystem.makeDirectory(targetPath);
+      const target = yield* fileSystem.realPath(targetPath);
       yield* fileSystem.symlink(target, root);
       const { projectId } = yield* scratch.ensureScratchProject;
       yield* projects.update({

@@ -402,6 +402,13 @@ effectIt.effect("restores into a leftover worktree folder that cannot itself be 
 
 it.each([
   { label: "directly in the scratch root", folder: "/tmp/t3-home/scratch/notes", recreated: true },
+  {
+    label: "beside a data directory link into a checkout",
+    folder: "/tmp/t3-home-scratch/notes",
+    workspaceRoot: "/tmp/t3-home-scratch",
+    linkedHome: true,
+    recreated: true,
+  },
   { label: "below another folder", folder: "/tmp/t3-home/scratch/notes/deep", recreated: false },
   {
     label: "in another project",
@@ -426,6 +433,8 @@ it.each([
           Layer.mergeAll(
             Layer.succeed(FileSystem.FileSystem, {
               exists: () => Effect.succeed(false),
+              lstat: (target: string) =>
+                Effect.succeed({ type: target === "/tmp/t3-home" ? "SymbolicLink" : "Directory" }),
               realPath: (target: string) => Effect.succeed(target),
               makeDirectory,
             } as never),
@@ -435,7 +444,10 @@ it.each([
               worktreesDir: managedWorktreesDir,
             } as ServerConfig.ServerConfig["Service"]),
             ServerSettings.layerTest(),
-            Layer.mock(GitWorkflow.GitWorkflowService)({}),
+            Layer.mock(GitWorkflow.GitWorkflowService)({
+              repositoryRoot: (cwd) =>
+                Effect.succeed(input.linkedHome && cwd === "/tmp/t3-home" ? "/repo" : null),
+            }),
             Layer.mock(ProjectService.ProjectService)({
               getById: () =>
                 Effect.succeedSome({

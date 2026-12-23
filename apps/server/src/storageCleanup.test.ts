@@ -457,6 +457,7 @@ const cleanupFixture = (
           }),
       } as unknown as ThreadManagement.ThreadManagementService["Service"]),
       Effect.provideService(GitWorkflowService.GitWorkflowService, {
+        repositoryRoot: () => Effect.succeed(null),
         currentBranch: (cwd: string) =>
           command(cwd, ["branch", "--show-current"]).pipe(
             Effect.map((result) => result.stdout.trim() || null),

@@ -29,6 +29,7 @@ const resources = vi.hoisted(() => ({
   projects: [] as EnvironmentProject[],
   pickedEnvironmentId: null as EnvironmentId | null,
   refreshSelection: vi.fn<(ids: readonly EnvironmentId[]) => Promise<EnvironmentId | null>>(),
+  openScratchProject: vi.fn<(id: EnvironmentId) => Promise<EnvironmentProject | null>>(),
 }));
 vi.mock("../../hooks/useLoadBalancedEnvironment", () => ({
   useLoadBalancedEnvironment: () => ({
@@ -46,10 +47,13 @@ vi.mock("../../state/entities", () => ({
       (project) => project.environmentId === ref.environmentId && project.id === ref.projectId,
     ) ?? null,
 }));
-vi.mock("../../hooks/useScratchProject", () => ({ useScratchProject: () => ({}) }));
+vi.mock("../../hooks/useScratchProject", () => ({
+  useScratchProject: () => ({ openScratchProject: resources.openScratchProject }),
+}));
 
 function setup() {
   resources.refreshSelection.mockReset();
+  resources.openScratchProject.mockReset();
   resources.projects = [];
   resources.pickedEnvironmentId = null;
   const a = EnvironmentId.make("machine-a");
@@ -309,6 +313,44 @@ it("keeps the selected models when the draft switches machine by hand", async ()
   await screen.getByRole("button", { name: `Switch to ${a}` }).click();
   await expect.element(screen.getByText(a)).toBeInTheDocument();
   await expect.element(screen.getByText("gpt-6.1-sol", { exact: true })).toBeInTheDocument();
+});
+
+it("switches a No project draft both ways without a shared project", async () => {
+  const { a, b, draftId, input, store } = fanoutSetup();
+  const [local, remote] = resources.projects;
+  const localScratch = { ...local!, title: "No project", workspaceRoot: "/local/scratch" };
+  const remoteScratch = {
+    ...remote!,
+    id: ProjectId.make("remote-scratch"),
+    title: "No project",
+    workspaceRoot: "/remote/scratch",
+  };
+  resources.projects = [localScratch];
+  resources.openScratchProject.mockResolvedValue(remoteScratch);
+  await using screen = await render(
+    <Harness
+      input={{
+        ...input,
+        activeProjectIsScratch: true,
+        automaticEnvironment: false,
+        draftThread: store.getDraftSession(draftId),
+        logicalProjectEnvironments: input.logicalProjectEnvironments.map((environment) =>
+          environment.environmentId === b ? { ...environment, projectId: null } : environment,
+        ),
+      }}
+    />,
+  );
+  await screen.getByRole("button", { name: `Switch to ${b}` }).click();
+  await expect.element(screen.getByText(b)).toBeInTheDocument();
+  expect(resources.openScratchProject).toHaveBeenCalledOnce();
+  expect(resources.openScratchProject).toHaveBeenCalledWith(b, expect.any(String));
+  expect(store.getDraftSession(draftId)?.projectId).toBe(remoteScratch.id);
+  expect(store.getComposerDraft(draftId)?.prompt).toBe("Keep this prompt");
+
+  await screen.getByRole("button", { name: `Switch to ${a}` }).click();
+  await expect.element(screen.getByText(a)).toBeInTheDocument();
+  expect(store.getDraftSession(draftId)?.projectId).toBe(localScratch.id);
+  expect(store.getComposerDraft(draftId)?.prompt).toBe("Keep this prompt");
 });
 
 it("keeps the selected models when automatic routing picks another machine", async () => {
