@@ -1618,6 +1618,12 @@ html[data-theme-id="t3-claude"] {
     --composer-lift-active: rgb(0 0 0 / 25%);
   }
 
+  /* Sent messages, activity pills, and file cards share the reply's serif. Commands and code set
+     their own monospace font. */
+  & .messages-timeline-scroll {
+    font-family: var(--font-reading);
+  }
+
   & .chat-reading {
     font-size: max(15.5px, 0.96875rem);
   }
