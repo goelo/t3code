@@ -114,22 +114,26 @@ const stageHeaders = {
   "pinned-header": {
     id: "pinned",
     icon: PinIcon,
-    className: "bg-violet-500/10 text-violet-700 dark:text-violet-300",
+    className:
+      "bg-violet-500/10 text-violet-700 dark:text-violet-300 [html[data-theme-id=t3-claude]_&]:bg-(--sidebar-stage-pinned)/12 [html[data-theme-id=t3-claude]_&]:text-(--sidebar-stage-pinned)",
   },
   "pinned-divider": {
     id: "in-progress",
     icon: Clock3Icon,
-    className: "bg-info/10 text-info-foreground",
+    className:
+      "bg-info/10 text-info-foreground [html[data-theme-id=t3-claude]_&]:bg-(--sidebar-stage-in-progress)/12 [html[data-theme-id=t3-claude]_&]:text-(--sidebar-stage-in-progress)",
   },
   "completed-header": {
     id: "completed",
     icon: CircleCheckIcon,
-    className: "bg-warning/10 text-warning-foreground",
+    className:
+      "bg-warning/10 text-warning-foreground [html[data-theme-id=t3-claude]_&]:bg-(--sidebar-stage-completed)/12 [html[data-theme-id=t3-claude]_&]:text-(--sidebar-stage-completed)",
   },
   "settled-header": {
     id: "settled",
     icon: ArchiveIcon,
-    className: "bg-sidebar-foreground/5 text-sidebar-muted-foreground",
+    className:
+      "bg-sidebar-foreground/5 text-sidebar-muted-foreground [html[data-theme-id=t3-claude]_&]:bg-(--sidebar-stage-settled)/12 [html[data-theme-id=t3-claude]_&]:text-(--sidebar-stage-settled)",
   },
 } as const;
 
@@ -163,13 +167,7 @@ export function SidebarSectionHeader(props: {
     <SortableSidebarMarker
       marker={props.marker}
       data-testid={`sidebar-${props.marker}`}
-      className={cn(
-        "relative mx-0.5 h-8 rounded-md",
-        stage?.className,
-        stage &&
-          "[html[data-theme-id=t3-claude]_&]:bg-transparent [html[data-theme-id=t3-claude]_&]:text-sidebar-muted-foreground",
-        props.className,
-      )}
+      className={cn("relative mx-0.5 h-8 rounded-md", stage?.className, props.className)}
     >
       <CollapsibleSectionHeader
         data-sidebar-row={`shelf:${shelf}`}

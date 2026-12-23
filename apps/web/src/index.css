@@ -1580,6 +1580,7 @@ html[data-theme-id="t3-claude"] {
   --font-reading:
     Charter, "Bitstream Charter", "Source Serif 4", Georgia, "Songti SC", "Noto Serif CJK SC",
     "Source Han Serif SC", SimSun, serif;
+  --font-composer: var(--font-reading);
   --code-header-background: #f0eee8;
   --reading-marker: #87867f;
   /* The accent itself carries a white icon, but is too light for the white text of a button. */
@@ -1588,6 +1589,12 @@ html[data-theme-id="t3-claude"] {
   --send-action-disabled: rgb(217 119 87 / 50%);
   --send-action-disabled-foreground: #ffffff;
   --inline-code-foreground: #8a2423;
+  --reading-strong: #a84c2d;
+  /* Section colors follow the thread status colors: blue runs, green is done. */
+  --sidebar-stage-pinned: #5b55a0;
+  --sidebar-stage-in-progress: #23609a;
+  --sidebar-stage-completed: #316850;
+  --sidebar-stage-settled: #656460;
   --composer-ring: rgb(31 30 29 / 15%);
   --composer-ring-active: rgb(31 30 29 / 30%);
   --composer-lift: rgb(0 0 0 / 3.5%);
@@ -1600,6 +1607,11 @@ html[data-theme-id="t3-claude"] {
   @variant dark {
     --code-header-background: #1e1e1c;
     --inline-code-foreground: #fe8181;
+    --reading-strong: #e99c80;
+    --sidebar-stage-pinned: #b5b0e6;
+    --sidebar-stage-in-progress: #8db7e0;
+    --sidebar-stage-completed: #8cc4ab;
+    --sidebar-stage-settled: #a6a49b;
     --composer-ring: rgb(222 220 209 / 15%);
     --composer-ring-active: rgb(222 220 209 / 30%);
     --composer-lift: rgb(0 0 0 / 15%);
@@ -1618,6 +1630,11 @@ html[data-theme-id="t3-claude"] {
     border: 0.5px solid var(--contrast-border);
     background: color-mix(in srgb, var(--foreground) 4%, transparent);
     color: var(--inline-code-foreground);
+  }
+
+  /* Links and code inside bold text keep their own colors. */
+  & .chat-reading:not(.user-message-markdown) strong {
+    color: var(--reading-strong);
   }
 
   /* The composer is a 20px card. Every layer that paints or clips it needs the same corners. */
