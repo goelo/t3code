@@ -282,6 +282,14 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --color-message-action-hover: var(--message-action-hover);
   --color-send-action: var(--send-action, var(--message-action));
   --color-send-action-hover: var(--send-action-hover, var(--message-action-hover));
+  --color-send-action-disabled: var(
+    --send-action-disabled,
+    color-mix(in srgb, var(--contrast-foreground) 12%, transparent)
+  );
+  --color-send-action-disabled-foreground: var(
+    --send-action-disabled-foreground,
+    var(--contrast-muted-foreground)
+  );
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--contrast-sidebar-foreground);
   --color-sidebar-muted-foreground: var(--contrast-sidebar-muted-foreground);
@@ -1567,17 +1575,23 @@ html[data-theme-id="t3-chat"] {
   }
 }
 
-/* Claude's replies are set in a serif. CJK text falls through to the system sans, which stays
-   legible at reading sizes. */
+/* Claude's replies are set in a serif, Chinese included. */
 html[data-theme-id="t3-claude"] {
   --font-reading:
-    Charter, "Bitstream Charter", "Source Serif 4", Georgia, "PingFang SC", "Hiragino Sans GB",
-    "Microsoft YaHei", "Noto Sans CJK SC", serif;
+    Charter, "Bitstream Charter", "Source Serif 4", Georgia, "Songti SC", "Noto Serif CJK SC",
+    "Source Han Serif SC", SimSun, serif;
   --code-header-background: #f0eee8;
   --reading-marker: #87867f;
   /* The accent itself carries a white icon, but is too light for the white text of a button. */
   --send-action: #d97757;
   --send-action-hover: #c6613f;
+  --send-action-disabled: rgb(217 119 87 / 50%);
+  --send-action-disabled-foreground: #ffffff;
+  --inline-code-foreground: #8a2423;
+  --composer-ring: rgb(31 30 29 / 15%);
+  --composer-ring-active: rgb(31 30 29 / 30%);
+  --composer-lift: rgb(0 0 0 / 3.5%);
+  --composer-lift-active: rgb(0 0 0 / 7.5%);
   --surface-grain: none;
   /* This theme fixes its reading size and column: a smaller interface font does not shrink them,
      a larger one still scales them up. */
@@ -1585,6 +1599,11 @@ html[data-theme-id="t3-claude"] {
 
   @variant dark {
     --code-header-background: #1e1e1c;
+    --inline-code-foreground: #fe8181;
+    --composer-ring: rgb(222 220 209 / 15%);
+    --composer-ring-active: rgb(222 220 209 / 30%);
+    --composer-lift: rgb(0 0 0 / 15%);
+    --composer-lift-active: rgb(0 0 0 / 25%);
   }
 
   & .chat-reading {
@@ -1596,7 +1615,38 @@ html[data-theme-id="t3-claude"] {
   }
 
   & .chat-reading:not(.user-message-markdown) :not(pre) > code {
-    background: var(--secondary);
+    border: 0.5px solid var(--contrast-border);
+    background: color-mix(in srgb, var(--foreground) 4%, transparent);
+    color: var(--inline-code-foreground);
+  }
+
+  /* The composer is a 20px card. Every layer that paints or clips it needs the same corners. */
+  & [data-slot="composer-shell"]::before,
+  & [data-slot="composer-host"],
+  & [data-slot="composer-host"]::before,
+  & [data-chat-composer-main-surface],
+  & [data-chat-composer-surface] {
+    border-radius: 1.25rem;
+  }
+
+  /* A hairline ring in the shadow replaces the outline. An attached banner keeps the outline, which
+     then runs around the banner and the card together. */
+  & [data-slot="composer-shell"]:not(:has([data-composer-banner-surface="attached"])) {
+    --chat-composer-outline: transparent;
+    --chat-composer-highlight: transparent;
+
+    & [data-slot="composer-host"] {
+      box-shadow:
+        0 0.25rem 1.25rem var(--composer-lift),
+        0 0 0 0.5px var(--composer-ring);
+      transition: box-shadow 200ms;
+    }
+
+    & [data-slot="composer-host"]:is(:hover, :focus-within) {
+      box-shadow:
+        0 0.25rem 1.25rem var(--composer-lift-active),
+        0 0 0 0.5px var(--composer-ring-active);
+    }
   }
 
   & [data-draft-hero] {
