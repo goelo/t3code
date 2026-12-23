@@ -19,6 +19,7 @@ import {
   commandDisplayText,
   commandProgramName,
 } from "@t3tools/client-runtime/work-log/command-label";
+import { turnItemDetailRevision } from "@t3tools/client-runtime/work-log/item-detail";
 import {
   liveActivityToolStatus,
   normalizeCompactToolLabel,
@@ -71,6 +72,7 @@ import { compactDynamicToolOutput } from "@t3tools/shared/toolOutput";
 import { htmlRenderReferencesEqual, type HtmlRenderReference } from "@t3tools/shared/htmlRender";
 import { mcpAppReferencesEqual, type McpAppReference } from "@t3tools/shared/mcpApp";
 import { formatDuration } from "@t3tools/shared/orchestrationTimingCopy";
+import type { ToolCallDiffTarget } from "../../diffPanelStore";
 import { formatWorkspaceRelativePath } from "../../filePathDisplay";
 import { m, type MessageResolver } from "../../i18n/messages";
 import { collectToolFilePaths } from "@t3tools/shared/toolActivity";
@@ -200,6 +202,21 @@ export function workEntryDisplayLabel(
   }
   const heading = normalizeCompactToolLabel(entry.toolTitle || entry.label);
   return `${heading.charAt(0).toUpperCase()}${heading.slice(1)}`;
+}
+
+/** A finished step inside an open group reads as what was done: "Ran pnpm build". */
+export function workEntryStepLabel(
+  entry: WorkLogEntry,
+  label: string,
+  resolve: MessageResolver = m,
+): string {
+  if (!workEntryIndicatesToolSuccess(entry)) return label;
+  const presentation = resolveWorkEntryToolPresentation(entry, undefined, resolve);
+  if (presentation) return label;
+  if (entry.command?.trim()) return resolve(msg("Ran {program}", { program: label }));
+  return entry.itemType === "file_change" && entry.changedFiles?.length
+    ? resolve(msg("Edited {label}", { label }))
+    : label;
 }
 
 export function threadReadTargetId(entry: Pick<WorkLogEntry, "structuredPayload">) {
@@ -595,6 +612,13 @@ type MessagesTimelineRowContent =
       paths: ReadonlyArray<string>;
     }
   | {
+      /** Files the live turn edited in the tool group above, shown while the group is collapsed. */
+      kind: "file-artifacts";
+      id: string;
+      createdAt: string;
+      artifacts: ReadonlyArray<FileArtifact>;
+    }
+  | {
       kind: "turn-fold";
       deferredWorkItemIds?: ReadonlyArray<string>;
       id: string;
@@ -692,6 +716,16 @@ type MessagesTimelineRowContent =
       mcpApp: McpAppReference;
     };
 
+/** The latest edit of one file, so the card's numbers match the diff it opens. */
+export interface FileArtifact {
+  readonly path: string;
+  readonly kind: string;
+  readonly moreFiles: number;
+  readonly additions: number | undefined;
+  readonly deletions: number | undefined;
+  readonly target: ToolCallDiffTarget;
+}
+
 export interface StableMessagesTimelineRowsState {
   byId: Map<string, MessagesTimelineRow>;
   result: MessagesTimelineRow[];
@@ -748,6 +782,66 @@ function viewedImagesRows(
   return paths.length === 0
     ? []
     : [{ kind: "viewed-images", id: `${groupId}:viewed-images`, createdAt, paths }];
+}
+
+function fileArtifactRows(
+  groupId: string,
+  createdAt: string,
+  groupedEntries: ReadonlyArray<WorkLogEntry>,
+): Array<Extract<MessagesTimelineRow, { kind: "file-artifacts" }>> {
+  const byPath = new Map<string, FileArtifact>();
+  for (const { projectedItem } of groupedEntries) {
+    const item = projectedItem?.item;
+    if (item?.type !== "file_change" || item.status !== "completed") continue;
+    const change = item.changes?.[0];
+    // A move is reported as an update whose `fileName` is still the old path.
+    const path = change?.path ?? item.fileName;
+    if (change?.oldPath) byPath.delete(change.oldPath);
+    // Re-inserting moves a file edited again to the end, with the newest edits.
+    byPath.delete(path);
+    byPath.set(path, {
+      path,
+      kind: change?.oldPath ? "renamed" : (change?.operation ?? "modified"),
+      moreFiles: Math.max(0, (item.changes?.length ?? 1) - 1),
+      additions: item.additions,
+      deletions: item.deletions,
+      target: {
+        threadId: projectedItem!.sourceThreadId,
+        itemId: projectedItem!.sourceItemId,
+        revision: turnItemDetailRevision(item),
+      },
+    });
+  }
+  return byPath.size === 0
+    ? []
+    : [
+        {
+          kind: "file-artifacts",
+          id: `${groupId}:file-artifacts`,
+          createdAt,
+          artifacts: [...byPath.values()],
+        },
+      ];
+}
+
+/** "Thought for 4s", or null when the provider gave no usable times. */
+export function thoughtDurationLabel(
+  entries: ReadonlyArray<WorkLogEntry>,
+  resolve: MessageResolver = m,
+): string | null {
+  let totalMs = 0;
+  for (const { projectedItem } of entries) {
+    const item = projectedItem?.item;
+    if (item?.type !== "reasoning" || item.startedAt === null || item.completedAt === null) {
+      return null;
+    }
+    totalMs += DateTime.toEpochMillis(item.completedAt) - DateTime.toEpochMillis(item.startedAt);
+  }
+  const seconds = Math.round(totalMs / 1_000);
+  if (seconds < 1) return null;
+  return resolve(
+    msg("Thought for {duration}", { duration: formatDuration(seconds * 1_000, resolve) }),
+  );
 }
 
 export function resolveAssistantMessageCopyState({
@@ -1947,6 +2041,11 @@ export function deriveMessagesTimelineRows(
         activeWorkRow.createdAt,
         activeWorkRow.groupedEntries,
       ),
+      ...fileArtifactRows(
+        activeWorkRow.groupId,
+        activeWorkRow.createdAt,
+        activeWorkRow.groupedEntries,
+      ),
     );
   };
 
@@ -2201,7 +2300,9 @@ export function deriveMessagesTimelineRows(
             summary:
               singleEntry !== null && !workLogEntryIsToolLike(singleEntry)
                 ? singleEntry.label
-                : summarizeToolGroup(visibleGroupedEntries, resolve).summary,
+                : ((summaryKind === "reasoning"
+                    ? thoughtDurationLabel(visibleGroupedEntries, resolve)
+                    : null) ?? summarizeToolGroup(visibleGroupedEntries, resolve).summary),
             summaryKind,
             ...(groupToolSurface ? { toolSurface: groupToolSurface } : {}),
             ...(groupToolIcon ? { toolIcon: groupToolIcon } : {}),
@@ -2221,6 +2322,14 @@ export function deriveMessagesTimelineRows(
             timelineEntry.createdAt,
             visibleGroupedEntries,
           ),
+          // A settled turn shows its files once, under its reply.
+          ...(input.isWorking && runIdIsActiveResponse(timelineEntry.entry.runId)
+            ? fileArtifactRows(
+                workGroupId(timelineEntry.id),
+                timelineEntry.createdAt,
+                visibleGroupedEntries,
+              )
+            : []),
         );
       }
       index = cursor - 1;
@@ -2426,7 +2535,10 @@ export function deriveMessagesTimelineRows(
       if (expanded) {
         nextRows.push(expandedWorkGroupRow(groupId, failedGroupAnchor.createdAt, groupedEntries));
       }
-      nextRows.push(...viewedImagesRows(groupId, failedGroupAnchor.createdAt, groupedEntries));
+      nextRows.push(
+        ...viewedImagesRows(groupId, failedGroupAnchor.createdAt, groupedEntries),
+        ...fileArtifactRows(groupId, failedGroupAnchor.createdAt, groupedEntries),
+      );
     } else {
       const waitingOn =
         unsettledRunId === null
@@ -2855,6 +2967,12 @@ function isRowUnchanged(a: MessagesTimelineRow, b: MessagesTimelineRow): boolean
         a.paths.every((path, index) => path === bv.paths[index])
       );
     }
+
+    case "file-artifacts":
+      return (
+        a.createdAt === (b as typeof a).createdAt &&
+        Equal.equals(a.artifacts, (b as typeof a).artifacts)
+      );
 
     case "html-render": {
       // Tool updates rebuild entries; preserve frames for unchanged pages.

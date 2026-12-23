@@ -3143,10 +3143,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "sur l’ordinateur qui a ouvert cette page"
-      ]
+      "c": [" ", "sur l’ordinateur qui a ouvert cette page"]
     }
   ],
   "b2d53b4d1d48fbef": [
@@ -3158,10 +3155,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "· quiconque l’exécute obtient cet accès"
-      ]
+      "c": [" ", "· quiconque l’exécute obtient cet accès"]
     }
   ],
   "c54cc9c75db9dc58": "N’approuvez qu’une connexion que vous venez de lancer.",
@@ -3592,6 +3586,16 @@
   "c53bc5a4b0314342": "Média suivant",
   "2950b1424a3cddf5": "Reconnectez-vous à cet environnement et ouvrez à nouveau le média.",
   "ef638bf1479a5461": "L’environnement a renvoyé une URL de média non valide.",
+  "080418e941a1538f": "Créé",
+  "a9ac4242dc7b15ab": "Supprimé",
+  "f68f85ce505d514b": "Renommé",
+  "4f65c7515d66d945": "Modifié",
+  "5cfc4abe748d781b": "Ouvrir le diff de {name}",
+  "db97f6bb050d08ee": "{operation}, {count, plural, one {{count} autre fichier} many {{count} autres fichiers} other {{count} autres fichiers}}",
+  "b1687c7b2b91e569": "Ouvrir {name}",
+  "fb7cab9f53abaa38": "{count, plural, one {{count} autre fichier modifié} many {{count} autres fichiers modifiés} other {{count} autres fichiers modifiés}}",
+  "0fd38dc87c496be7": "Les {count} fichiers modifiés",
+  "6ebeff7fdbd4a749": "Voir le fichier complet",
   "262955d6eb632f9b": "L’API Presse-papiers n’est pas disponible pour copier le lien invité.",
   "f1a4f2b04cdbb4ef": "Impossible de copier le lien invité dans le presse-papiers.",
   "cf3490a604e44d31": "Impossible de créer un lien invité.",
@@ -3677,13 +3681,14 @@
     ". L’agent peut utiliser cette association telle quelle ; modifiez son accès dans Paramètres → Environnements."
   ],
   "000b0df227182d39": "Autre adresse…",
-  "eb6e0584cf4a2a1d": "Langage : {language}",
   "d76c606a3c519b78": "Désactiver le retour à la ligne",
   "2b683498cee8c8a7": "Retour à la ligne",
   "7c1923203049d602": "Copier le code",
   "637817e4ff79c90e": "Actions du bloc de code",
   "ebf3a2b1e314aa5f": "Exécuter dans le terminal",
+  "7adf9300f6d6251a": "Ouvrir le code dans le panneau latéral",
   "fe219642547fa0bf": "Exécuter dans le terminal",
+  "9209bc0810bb49b4": "Ouvrir le code dans le panneau latéral",
   "122a8512abc51180": "Détails",
   "58c38c65c2783c5d": "Chemin complet",
   "f37e7d36b51c5b28": "Copier le chemin relatif",
@@ -3752,6 +3757,8 @@
   "6f8651e48261911a": "Réflexion",
   "ac511f991a3c1fab": "Recherche web",
   "07e65dba2b16d3f7": "{count, plural, one {{path} +{count} autre} other {{path} +{count} autres}}",
+  "a265d829e76c30fb": "{program} exécuté",
+  "5dd8b4ec09a2a182": "{label} modifié",
   "4d4981a1c5bd9728": "Exécution de la commande",
   "a078225c5f197cd2": "Commande en échec",
   "37ab148aaa486051": "Commande refusée",
@@ -3760,7 +3767,7 @@
   "f0db8caadd8f120e": "Échec de {program}",
   "9a4cc1d1df413b99": "{program} refusé",
   "f2661cb679537d7c": "{program} arrêté",
-  "a265d829e76c30fb": "{program} exécuté",
+  "4c36ab712143ad31": "Réflexion pendant {duration}",
   "3b8635b46a63c2f0": "Vous avez arrêté après {duration}",
   "abebe26bc3e613e8": "Vous avez arrêté cette réponse",
   "cf180966ebd1c307": "A travaillé pendant {duration}",
@@ -5224,7 +5231,6 @@
   "ac18a5e35195a258": "Émulateurs Android",
   "94215375ea2558b8": "En cours",
   "f8a65d4d662389b0": "Arrêté",
-  "b1687c7b2b91e569": "Ouvrir {name}",
   "4b4ef3f2e2ed2c56": "Démarrer {name}",
   "08098a6fb84e8a34": "Ouvrir",
   "c71a5080b2026870": "Démarrer",

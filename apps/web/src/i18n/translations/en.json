@@ -3143,10 +3143,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "on the computer that opened this page"
-      ]
+      "c": [" ", "on the computer that opened this page"]
     }
   ],
   "b2d53b4d1d48fbef": [
@@ -3158,10 +3155,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "· whoever runs it gets this access"
-      ]
+      "c": [" ", "· whoever runs it gets this access"]
     }
   ],
   "c54cc9c75db9dc58": "Only approve a sign-in you just started.",
@@ -3592,6 +3586,16 @@
   "c53bc5a4b0314342": "Next media",
   "2950b1424a3cddf5": "Reconnect to this environment and open the media again.",
   "ef638bf1479a5461": "The environment returned an invalid media URL.",
+  "080418e941a1538f": "Created",
+  "a9ac4242dc7b15ab": "Deleted",
+  "f68f85ce505d514b": "Renamed",
+  "4f65c7515d66d945": "Edited",
+  "5cfc4abe748d781b": "Open diff of {name}",
+  "db97f6bb050d08ee": "{operation}, {count, plural, one {{count} more file} other {{count} more files}}",
+  "b1687c7b2b91e569": "Open {name}",
+  "fb7cab9f53abaa38": "{count, plural, one {{count} more edited file} other {{count} more edited files}}",
+  "0fd38dc87c496be7": "All {count} changed files",
+  "6ebeff7fdbd4a749": "View full file",
   "262955d6eb632f9b": "Clipboard API is unavailable while copying guest link.",
   "f1a4f2b04cdbb4ef": "Failed to copy guest link to the clipboard.",
   "cf3490a604e44d31": "Could not create a guest link.",
@@ -3677,13 +3681,14 @@
     ". The agent can use that link as it is; change its access in Settings → Environments."
   ],
   "000b0df227182d39": "Another address…",
-  "eb6e0584cf4a2a1d": "Language: {language}",
   "d76c606a3c519b78": "Disable line wrap",
   "2b683498cee8c8a7": "Wrap lines",
   "7c1923203049d602": "Copy code",
   "637817e4ff79c90e": "Code block actions",
   "ebf3a2b1e314aa5f": "Run in terminal",
+  "7adf9300f6d6251a": "Open code in side panel",
   "fe219642547fa0bf": "Run in terminal",
+  "9209bc0810bb49b4": "Open code in side panel",
   "122a8512abc51180": "Details",
   "58c38c65c2783c5d": "Full path",
   "f37e7d36b51c5b28": "Copy relative path",
@@ -3753,6 +3758,8 @@
   "6f8651e48261911a": "Thought",
   "ac511f991a3c1fab": "Web search",
   "07e65dba2b16d3f7": "{count, plural, one {{path} +{count} more} other {{path} +{count} more}}",
+  "a265d829e76c30fb": "Ran {program}",
+  "5dd8b4ec09a2a182": "Edited {label}",
   "4d4981a1c5bd9728": "Running command",
   "a078225c5f197cd2": "Failed command",
   "37ab148aaa486051": "Declined command",
@@ -3761,7 +3768,7 @@
   "f0db8caadd8f120e": "Failed {program}",
   "9a4cc1d1df413b99": "Declined {program}",
   "f2661cb679537d7c": "Stopped {program}",
-  "a265d829e76c30fb": "Ran {program}",
+  "4c36ab712143ad31": "Thought for {duration}",
   "3b8635b46a63c2f0": "You stopped after {duration}",
   "abebe26bc3e613e8": "You stopped this response",
   "cf180966ebd1c307": "Worked for {duration}",
@@ -5225,7 +5232,6 @@
   "ac18a5e35195a258": "Android Emulators",
   "94215375ea2558b8": "Running",
   "f8a65d4d662389b0": "Stopped",
-  "b1687c7b2b91e569": "Open {name}",
   "4b4ef3f2e2ed2c56": "Start {name}",
   "08098a6fb84e8a34": "Open",
   "c71a5080b2026870": "Start",

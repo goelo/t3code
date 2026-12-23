@@ -3,7 +3,8 @@ import { MessageId, type RunId, type TurnItemId } from "@t3tools/contracts";
 import { canForkProjectedAssistantItem } from "@t3tools/client-runtime/state/thread-workflows";
 import { agentWorkingDirectories } from "@t3tools/client-runtime/workspace-basename-lookup";
 import { T, useGT, useMessages } from "gt-react";
-import { memo, use, useState } from "react";
+import { memo, use, useState, type MouseEvent } from "react";
+import { useSyncLayout } from "@legendapp/list/react";
 import { type ChatMessage, type TurnDiffSummary } from "../../types";
 import ChatMarkdown from "../ChatMarkdown";
 import { GitForkIcon, ReplyIcon } from "lucide-react";
@@ -15,6 +16,7 @@ import { HtmlRenderFrame } from "./HtmlRenderFrame";
 import { McpAppFrame } from "./McpAppFrame";
 import { checkpointFileTotals } from "@t3tools/client-runtime/state/thread-checkpoints";
 import { ChangedFilesCard } from "./ChangedFilesTree";
+import { AllChangedFilesToggle, FileArtifactCard } from "./FileArtifactCards";
 import { useFileContextMenuHandler } from "../../fileContextMenu";
 import {
   readResponseSubagents,
@@ -36,6 +38,11 @@ import { MESSAGE_HEADING_LEVEL, MessageAuthorHeading } from "./TimelineRowParts"
 import { useAtomValue } from "@effect/atom-react";
 import { AsyncResult, Atom } from "effect/reactivity";
 import { vcsEnvironment } from "../../state/vcs";
+
+const ASSISTANT_READING_CLASS_NAME =
+  "chat-reading font-(family-name:--font-reading) text-foreground";
+
+const MAX_ARTIFACT_CARDS = 4;
 
 const NO_VCS_STATUS = Atom.make(AsyncResult.initial());
 
@@ -64,6 +71,7 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
             listRef={ctx.listRef}
           >
             <ChatMarkdown
+              className={ASSISTANT_READING_CLASS_NAME}
               text={messageText}
               renderInsights
               cwd={ctx.markdownCwd}
@@ -130,6 +138,7 @@ export function SentMessageTimelineRow({
         listRef={ctx.listRef}
       >
         <ChatMarkdown
+          className={ASSISTANT_READING_CLASS_NAME}
           text={row.text}
           cwd={ctx.markdownCwd}
           threadRef={ctx.threadRef ?? undefined}
@@ -472,6 +481,11 @@ function AssistantChangedFilesSectionInner({
   );
   const setExpanded = useUiStateStore((store) => store.setThreadChangedFilesExpanded);
   const allDirectoriesExpanded = persistedExpanded ?? false;
+  // Kept with the thread's view state: the list unmounts rows that scroll away.
+  const { expandedEntries } = ctx.workGroupViewState;
+  const treeKey = `changed-files:${turnSummary.runId}`;
+  const [treeOpen, setTreeOpen] = useState(() => expandedEntries.has(treeKey));
+  const syncTimelineLayout = useSyncLayout();
 
   const thread = useQuietThreadShell(ctx.threadRef);
   const activeProject = useProject(
@@ -490,32 +504,69 @@ function AssistantChangedFilesSectionInner({
     (status) => AsyncResult.getOrElse(status, () => null)?.workingTree.rootPath,
   );
 
+  const resolvedRepositoryRoot =
+    repositoryRoot ??
+    (thread?.worktreePath == null ? activeProject?.repositoryIdentity?.rootPath : undefined);
+  const openContextMenu = (filePath: string, event: MouseEvent) =>
+    onFileContextMenu(
+      {
+        environmentId: ctx.activeThreadEnvironmentId,
+        filePath,
+        workspaceRoot: ctx.workspaceRoot,
+        repositoryRoot: resolvedRepositoryRoot,
+      },
+      event,
+    );
+  const totals = checkpointFileTotals(turnSummary);
+  const showsTree = totals.count > MAX_ARTIFACT_CARDS;
+
   return (
-    <ChangedFilesCard
-      runId={turnSummary.runId}
-      files={checkpointFiles}
-      totals={checkpointFileTotals(turnSummary)}
-      allDirectoriesExpanded={allDirectoriesExpanded}
-      resolvedTheme={resolvedTheme}
-      onToggleAllDirectories={() =>
-        setExpanded(routeThreadKey, turnSummary.runId, !allDirectoriesExpanded)
-      }
-      onOpenTurnDiff={onOpenTurnDiff}
-      onFileContextMenu={(filePath, event) =>
-        onFileContextMenu(
-          {
-            environmentId: ctx.activeThreadEnvironmentId,
-            filePath,
-            workspaceRoot: ctx.workspaceRoot,
-            repositoryRoot:
-              repositoryRoot ??
-              (thread?.worktreePath == null
-                ? activeProject?.repositoryIdentity?.rootPath
-                : undefined),
-          },
-          event,
-        )
-      }
-    />
+    <div className="mt-4 flex flex-col items-start gap-2" data-changed-file-cards="">
+      {checkpointFiles.slice(0, MAX_ARTIFACT_CARDS).map((file) => (
+        <FileArtifactCard
+          key={file.path}
+          path={file.path}
+          kind={file.kind}
+          additions={file.additions}
+          deletions={file.deletions}
+          resolvedTheme={resolvedTheme}
+          workspaceRoot={ctx.workspaceRoot}
+          repositoryRoot={resolvedRepositoryRoot}
+          threadRef={ctx.threadRef}
+          onOpenDiff={() => onOpenTurnDiff(turnSummary.runId, file.path)}
+          onContextMenu={(event) => openContextMenu(file.path, event)}
+        />
+      ))}
+      {showsTree ? (
+        <AllChangedFilesToggle
+          expanded={treeOpen}
+          count={totals.count}
+          additions={totals.additions}
+          deletions={totals.deletions}
+          onToggle={() => {
+            if (treeOpen) expandedEntries.delete(treeKey);
+            else expandedEntries.add(treeKey);
+            setTreeOpen(!treeOpen);
+            syncTimelineLayout();
+          }}
+        />
+      ) : null}
+      {showsTree && treeOpen ? (
+        <div className="w-full">
+          <ChangedFilesCard
+            runId={turnSummary.runId}
+            files={checkpointFiles}
+            totals={totals}
+            allDirectoriesExpanded={allDirectoriesExpanded}
+            resolvedTheme={resolvedTheme}
+            onToggleAllDirectories={() =>
+              setExpanded(routeThreadKey, turnSummary.runId, !allDirectoriesExpanded)
+            }
+            onOpenTurnDiff={onOpenTurnDiff}
+            onFileContextMenu={openContextMenu}
+          />
+        </div>
+      ) : null}
+    </div>
   );
 }

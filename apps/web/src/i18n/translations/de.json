@@ -3144,10 +3144,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "auf dem Computer, der diese Seite geöffnet hat"
-      ]
+      "c": [" ", "auf dem Computer, der diese Seite geöffnet hat"]
     }
   ],
   "b2d53b4d1d48fbef": [
@@ -3159,10 +3156,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "· wer es ausführt, erhält diesen Zugriff"
-      ]
+      "c": [" ", "· wer es ausführt, erhält diesen Zugriff"]
     }
   ],
   "c54cc9c75db9dc58": "Genehmige nur eine Anmeldung, die du gerade selbst gestartet hast.",
@@ -3593,6 +3587,16 @@
   "c53bc5a4b0314342": "Nächstes Medium",
   "2950b1424a3cddf5": "Verbinde dich erneut mit dieser Umgebung und öffne das Medium noch einmal.",
   "ef638bf1479a5461": "Die Umgebung hat eine ungültige Medien-URL zurückgegeben.",
+  "080418e941a1538f": "Erstellt",
+  "a9ac4242dc7b15ab": "Gelöscht",
+  "f68f85ce505d514b": "Umbenannt",
+  "4f65c7515d66d945": "Bearbeitet",
+  "5cfc4abe748d781b": "Diff von {name} öffnen",
+  "db97f6bb050d08ee": "{operation}, {count, plural, one {{count} weitere Datei} other {{count} weitere Dateien}}",
+  "b1687c7b2b91e569": "{name} öffnen",
+  "fb7cab9f53abaa38": "{count, plural, one {{count} weitere bearbeitete Datei} other {{count} weitere bearbeitete Dateien}}",
+  "0fd38dc87c496be7": "Alle {count} geänderten Dateien",
+  "6ebeff7fdbd4a749": "Ganze Datei anzeigen",
   "262955d6eb632f9b": "Die Zwischenablage-API ist beim Kopieren des Gast-Links nicht verfügbar.",
   "f1a4f2b04cdbb4ef": "Der Gast-Link konnte nicht in die Zwischenablage kopiert werden.",
   "cf3490a604e44d31": "Gastlink konnte nicht erstellt werden.",
@@ -3678,13 +3682,14 @@
     " verknüpft. Der Agent kann diese Verknüpfung so verwenden; ändere den Zugriff unter Einstellungen → Umgebungen."
   ],
   "000b0df227182d39": "Andere Adresse…",
-  "eb6e0584cf4a2a1d": "Sprache: {language}",
   "d76c606a3c519b78": "Zeilenumbruch deaktivieren",
   "2b683498cee8c8a7": "Zeilen umbrechen",
   "7c1923203049d602": "Code kopieren",
   "637817e4ff79c90e": "Aktionen für Codeblock",
   "ebf3a2b1e314aa5f": "Im Terminal ausführen",
+  "7adf9300f6d6251a": "Code in der Seitenleiste öffnen",
   "fe219642547fa0bf": "Im Terminal ausführen",
+  "9209bc0810bb49b4": "Code in der Seitenleiste öffnen",
   "122a8512abc51180": "Details",
   "58c38c65c2783c5d": "Vollständiger Pfad",
   "f37e7d36b51c5b28": "Relativen Pfad kopieren",
@@ -3754,6 +3759,8 @@
   "6f8651e48261911a": "Gedanke",
   "ac511f991a3c1fab": "Websuche",
   "07e65dba2b16d3f7": "{count, plural, one {{path} +{count} weitere} other {{path} +{count} weitere}}",
+  "a265d829e76c30fb": "{program} ausgeführt",
+  "5dd8b4ec09a2a182": "{label} bearbeitet",
   "4d4981a1c5bd9728": "Befehl läuft",
   "a078225c5f197cd2": "Befehl fehlgeschlagen",
   "37ab148aaa486051": "Befehl abgelehnt",
@@ -3762,7 +3769,7 @@
   "f0db8caadd8f120e": "{program} fehlgeschlagen",
   "9a4cc1d1df413b99": "{program} abgelehnt",
   "f2661cb679537d7c": "{program} gestoppt",
-  "a265d829e76c30fb": "{program} ausgeführt",
+  "4c36ab712143ad31": "{duration} nachgedacht",
   "3b8635b46a63c2f0": "Von dir nach {duration} gestoppt",
   "abebe26bc3e613e8": "Du hast diese Antwort gestoppt",
   "cf180966ebd1c307": "{duration} gearbeitet",
@@ -5225,7 +5232,6 @@
   "ac18a5e35195a258": "Android-Emulatoren",
   "94215375ea2558b8": "Läuft",
   "f8a65d4d662389b0": "Gestoppt",
-  "b1687c7b2b91e569": "{name} öffnen",
   "4b4ef3f2e2ed2c56": "{name} starten",
   "08098a6fb84e8a34": "Öffnen",
   "c71a5080b2026870": "Starten",

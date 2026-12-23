@@ -35,6 +35,7 @@ const DiffPanel = lazy(() => import("../DiffPanel"));
 const DevicePanel = lazy(() =>
   import("../device/DevicePanel").then((module) => ({ default: module.DevicePanel })),
 );
+const SnippetPanel = lazy(() => import("./SnippetPanel"));
 const FilePreviewPanel = lazy(() => import("../files/FilePreviewPanel"));
 
 type RightPanelTerminalProps = Omit<
@@ -222,6 +223,12 @@ export function RightPanelSurfaceContent(props: {
           parentPanel={props.sideChatParentPanel}
           onClose={() => onCloseSurface(surface)}
         />
+      );
+    case "snippet":
+      return (
+        <Suspense fallback={null}>
+          <SnippetPanel key={surface.id} surface={surface} />
+        </Suspense>
       );
     case "device":
       return (

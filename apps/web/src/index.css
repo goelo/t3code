@@ -128,7 +128,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --workspace-titlebar-control-size: 1.75rem;
   --workspace-titlebar-control-gap: 0.75rem;
   --workspace-titlebar-scroll-fade-height: 1.5rem;
-  --chat-content-max-width: 46rem;
+  --chat-content-max-width: 48.75rem;
   --thread-details-panel-width: 17.5rem;
   /* The prompt on phones: iOS zooms into any input under 16px on focus. */
   --font-size-prompt-touch: max(var(--font-size-prompt, 1rem), 16px);
@@ -272,6 +272,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --color-card-foreground: var(--contrast-card-foreground);
   --color-card: var(--card);
   --color-code: var(--code-background);
+  --color-code-header: var(--code-header-background);
   --color-foreground: var(--contrast-foreground);
   --color-background: var(--background);
   --color-message: var(--message-surface);
@@ -279,6 +280,8 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --color-message-action: var(--message-action);
   --color-message-action-foreground: var(--message-action-foreground);
   --color-message-action-hover: var(--message-action-hover);
+  --color-send-action: var(--send-action, var(--message-action));
+  --color-send-action-hover: var(--send-action-hover, var(--message-action-hover));
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--contrast-sidebar-foreground);
   --color-sidebar-muted-foreground: var(--contrast-sidebar-muted-foreground);
@@ -1179,7 +1182,9 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --sidebar-border: var(--border);
   --sidebar-stage-fade: var(--sidebar);
   --code-background: color-mix(in srgb, var(--card) 90%, var(--background));
+  --code-header-background: color-mix(in srgb, var(--code-background) 96%, black);
   --code-foreground: var(--foreground);
+  --font-reading: var(--font-sans);
   --terminal-background: var(--background);
   --terminal-foreground: var(--foreground);
   --terminal-cursor: rgb(38 56 78);
@@ -1224,6 +1229,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     --sidebar-row-active: var(--accent);
     --sidebar-row-selected: var(--muted);
     --sidebar-stage-fade: var(--card);
+    --code-header-background: color-mix(in srgb, var(--code-background) 86%, black);
     --terminal-cursor: rgb(180 203 255);
     --terminal-selection-background: rgb(180 203 255 / 25%);
   }
@@ -1558,6 +1564,43 @@ html[data-theme-id="t3-chat"] {
     & .chat-markdown :not(pre) > code {
       color: var(--contrast-message-foreground);
     }
+  }
+}
+
+/* Claude's replies are set in a serif. CJK text falls through to the system sans, which stays
+   legible at reading sizes. */
+html[data-theme-id="t3-claude"] {
+  --font-reading:
+    Charter, "Bitstream Charter", "Source Serif 4", Georgia, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans CJK SC", serif;
+  --code-header-background: #f0eee8;
+  --reading-marker: #87867f;
+  /* The accent itself carries a white icon, but is too light for the white text of a button. */
+  --send-action: #d97757;
+  --send-action-hover: #c6613f;
+  --surface-grain: none;
+  /* This theme fixes its reading size and column: a smaller interface font does not shrink them,
+     a larger one still scales them up. */
+  --chat-content-max-width: max(780px, 48.75rem);
+
+  @variant dark {
+    --code-header-background: #1e1e1c;
+  }
+
+  & .chat-reading {
+    font-size: max(15.5px, 0.96875rem);
+  }
+
+  & .chat-thought {
+    font-size: max(13.5px, 0.84375rem);
+  }
+
+  & .chat-reading:not(.user-message-markdown) :not(pre) > code {
+    background: var(--secondary);
+  }
+
+  & [data-draft-hero] {
+    font-family: var(--font-reading);
   }
 }
 
@@ -2221,6 +2264,17 @@ code {
   background: transparent !important;
 }
 
+/* The card's padding and quiet scrollbar, over the plain pre rules above. */
+:is(.chat-markdown, .composer-tiptap) .chat-markdown-codeblock pre {
+  padding: 1rem;
+  line-height: 1.55;
+  scrollbar-color: transparent transparent;
+}
+
+:is(.chat-markdown, .composer-tiptap) .chat-markdown-codeblock:is(:hover, :focus-within) pre {
+  scrollbar-color: color-mix(in srgb, var(--contrast-muted-foreground) 45%, transparent) transparent;
+}
+
 /* Plain-text fences override the highlighter's inline foreground colors. */
 :is(.chat-markdown, .composer-tiptap)
   .chat-markdown-codeblock:is(
@@ -2245,6 +2299,102 @@ code {
     [data-language="plaintext" i]
   ) {
   color: var(--contrast-foreground) !important;
+}
+
+/* Reading typography for thread messages. Other Markdown surfaces (panels, tooltips, one-line
+   previews) keep the compact scale above. */
+.chat-reading {
+  font-size: 0.96875rem;
+  line-height: 1.7;
+}
+
+.chat-thought {
+  font-size: 0.84375rem;
+  line-height: 1.65;
+}
+
+.chat-reading p,
+.chat-reading ul,
+.chat-reading ol,
+.chat-reading blockquote,
+.chat-reading pre,
+.chat-reading .chat-markdown-table-container,
+.chat-reading .chat-markdown-codeblock {
+  margin-block: 0 1.1em;
+}
+
+.chat-reading :is(h1, h2, h3, h4, h5, h6) {
+  margin-block: 1.5em 0.6em;
+  letter-spacing: -0.015em;
+  font-weight: 600;
+}
+
+.chat-reading h1 {
+  font-size: 1.42em;
+}
+
+.chat-reading h2 {
+  font-size: 1.24em;
+}
+
+.chat-reading h3 {
+  font-size: 1.1em;
+}
+
+.chat-reading :is(h4, h5, h6) {
+  font-size: 1em;
+}
+
+.chat-reading li + li {
+  margin-top: 0.45em;
+}
+
+.chat-reading li > :is(p, ul, ol) {
+  margin-block: 0.45em 0;
+}
+
+.chat-reading li > p:first-child {
+  margin-top: 0;
+}
+
+/* The text above a block in a list item has no bottom margin to separate them. */
+.chat-reading li > :is(blockquote, pre, .chat-markdown-table-container, .chat-markdown-codeblock) {
+  margin-block: 0.65em;
+}
+
+.chat-reading li::marker {
+  color: var(--contrast-muted-foreground);
+}
+
+/* Bullets are decoration, so a theme may soften them. Numbers are content and stay readable. */
+.chat-reading ul > li::marker {
+  color: var(--reading-marker, var(--contrast-muted-foreground));
+}
+
+.chat-markdown.chat-reading table {
+  font-size: 0.9em;
+}
+
+.chat-reading hr {
+  margin-block: 1.75em;
+}
+
+.chat-reading :not(pre) > code {
+  border: 0;
+  border-radius: calc(var(--radius) - 2px);
+  font-size: 0.875em;
+}
+
+.chat-reading .chat-markdown-codeblock pre {
+  margin: 0;
+}
+
+.chat-reading > :first-child {
+  margin-top: 0;
+}
+
+.chat-reading > :last-child {
+  margin-bottom: 0;
 }
 
 /* Paragraphs and code blocks arrive in chunks while a response streams. Fade

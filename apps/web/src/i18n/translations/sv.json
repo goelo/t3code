@@ -3143,10 +3143,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "på datorn som öppnade den här sidan"
-      ]
+      "c": [" ", "på datorn som öppnade den här sidan"]
     }
   ],
   "b2d53b4d1d48fbef": [
@@ -3158,10 +3155,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "· den som kör den får den här åtkomsten"
-      ]
+      "c": [" ", "· den som kör den får den här åtkomsten"]
     }
   ],
   "c54cc9c75db9dc58": "Godkänn bara en inloggning som du själv precis har startat.",
@@ -3592,6 +3586,16 @@
   "c53bc5a4b0314342": "Nästa media",
   "2950b1424a3cddf5": "Återanslut till den här miljön och öppna mediet igen.",
   "ef638bf1479a5461": "Miljön returnerade en ogiltig media-URL.",
+  "080418e941a1538f": "Skapad",
+  "a9ac4242dc7b15ab": "Borttagen",
+  "f68f85ce505d514b": "Omdöpt",
+  "4f65c7515d66d945": "Redigerad",
+  "5cfc4abe748d781b": "Öppna diff för {name}",
+  "db97f6bb050d08ee": "{operation}, {count, plural, one {{count} fil till} other {{count} filer till}}",
+  "b1687c7b2b91e569": "Öppna {name}",
+  "fb7cab9f53abaa38": "{count, plural, one {{count} redigerad fil till} other {{count} redigerade filer till}}",
+  "0fd38dc87c496be7": "Alla {count} ändrade filer",
+  "6ebeff7fdbd4a749": "Visa hela filen",
   "262955d6eb632f9b": "Urklipps-API:t är inte tillgängligt vid kopiering av gästlänken.",
   "f1a4f2b04cdbb4ef": "Kunde inte kopiera gästlänken till urklipp.",
   "cf3490a604e44d31": "Kunde inte skapa en gästlänk.",
@@ -3677,13 +3681,14 @@
     ". Agenten kan använda den länken som den är; ändra dess åtkomst under Inställningar → Miljöer."
   ],
   "000b0df227182d39": "En annan adress…",
-  "eb6e0584cf4a2a1d": "Språk: {language}",
   "d76c606a3c519b78": "Inaktivera radbrytning",
   "2b683498cee8c8a7": "Bryt rader",
   "7c1923203049d602": "Kopiera kod",
   "637817e4ff79c90e": "Åtgärder för kodblock",
   "ebf3a2b1e314aa5f": "Kör i terminalen",
+  "7adf9300f6d6251a": "Öppna koden i sidopanelen",
   "fe219642547fa0bf": "Kör i terminalen",
+  "9209bc0810bb49b4": "Öppna koden i sidopanelen",
   "122a8512abc51180": "Detaljer",
   "58c38c65c2783c5d": "Fullständig sökväg",
   "f37e7d36b51c5b28": "Kopiera relativ sökväg",
@@ -3752,6 +3757,8 @@
   "6f8651e48261911a": "Tanke",
   "ac511f991a3c1fab": "Webbsökning",
   "07e65dba2b16d3f7": "{count, plural, one {{path} +{count} till} other {{path} +{count} till}}",
+  "a265d829e76c30fb": "Körde {program}",
+  "5dd8b4ec09a2a182": "Redigerade {label}",
   "4d4981a1c5bd9728": "Kör kommando",
   "a078225c5f197cd2": "Misslyckat kommando",
   "37ab148aaa486051": "Avböjt kommando",
@@ -3760,7 +3767,7 @@
   "f0db8caadd8f120e": "Misslyckades: {program}",
   "9a4cc1d1df413b99": "Avböjde {program}",
   "f2661cb679537d7c": "Stoppade {program}",
-  "a265d829e76c30fb": "Körde {program}",
+  "4c36ab712143ad31": "Tänkte i {duration}",
   "3b8635b46a63c2f0": "Du stoppade efter {duration}",
   "abebe26bc3e613e8": "Du stoppade det här svaret",
   "cf180966ebd1c307": "Arbetade i {duration}",
@@ -5224,7 +5231,6 @@
   "ac18a5e35195a258": "Android-emulatorer",
   "94215375ea2558b8": "Körs",
   "f8a65d4d662389b0": "Stoppad",
-  "b1687c7b2b91e569": "Öppna {name}",
   "4b4ef3f2e2ed2c56": "Starta {name}",
   "08098a6fb84e8a34": "Öppna",
   "c71a5080b2026870": "Starta",

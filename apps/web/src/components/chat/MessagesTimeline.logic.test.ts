@@ -17,6 +17,7 @@ import {
   deriveTimelineEntriesFromVisibleTurnItemsWithState,
   workEntryDisplayIndicatesToolFailure,
   type TimelineEntry,
+  type WorkLogEntry,
 } from "../../session-logic";
 import {
   makeStreamingTimelineFixture,
@@ -38,6 +39,8 @@ import {
   type MessagesTimelineRow,
   workEntryDisplayLabel,
   workEntryReadOutput,
+  thoughtDurationLabel,
+  workEntryStepLabel,
 } from "./MessagesTimeline.logic";
 import { workEntryIconName } from "./TimelineWorkEntryRow.logic";
 
@@ -2461,6 +2464,182 @@ describe("deriveMessagesTimelineRows", () => {
     // A settled turn's fold keeps hiding its work, images included, until it is opened.
     expect(viewedImages(true)).toEqual([]);
     expect(viewedImages(true, new Set([runId]))).toEqual([{ after: "work-toggle", paths }]);
+  });
+
+  it("shows each file the live turn edited once, with its latest edit, until the turn settles", () => {
+    const threadId = ThreadId.make("edited-files-thread");
+    const runId = RunId.make("edited-files-run");
+    const at = (second: number) =>
+      DateTime.makeUnsafe(new Date(Date.UTC(2026, 10, 4, 12, 0, second)).toISOString());
+    const edit = (
+      id: string,
+      ordinal: number,
+      fileName: string,
+      additions: number,
+      status: "completed" | "failed" = "completed",
+      renamedTo?: string,
+    ) => ({
+      id: TurnItemId.make(id),
+      threadId,
+      runId,
+      nodeId: null,
+      providerThreadId: null,
+      providerTurnId: null,
+      nativeItemRef: null,
+      parentItemId: null,
+      ordinal,
+      status,
+      title: null,
+      startedAt: at(ordinal),
+      completedAt: at(ordinal),
+      updatedAt: at(ordinal),
+      type: "file_change" as const,
+      fileName,
+      additions,
+      deletions: 0,
+      // Codex reports a move as an update and leaves the old path in `fileName`.
+      ...(renamedTo
+        ? { changes: [{ operation: "update" as const, path: renamedTo, oldPath: fileName }] }
+        : {}),
+    });
+    const visibleTurnItems = [
+      edit("edit-a", 1, "/repo/a.ts", 1),
+      edit("edit-b", 2, "/repo/b.ts", 2),
+      edit("edit-a-again", 3, "/repo/a.ts", 3),
+      edit("edit-c-failed", 4, "/repo/c.ts", 4, "failed"),
+      edit("edit-d", 5, "/repo/d.ts", 5),
+      edit("edit-e", 6, "/repo/e.ts", 6),
+      edit("move-e", 7, "/repo/e.ts", 7, "completed", "/repo/moved.ts"),
+    ].map((item, position) => ({
+      position,
+      visibility: "local" as const,
+      sourceThreadId: threadId,
+      sourceItemId: item.id,
+      item,
+    }));
+    const artifacts = (settled: boolean) =>
+      deriveMessagesTimelineRows({
+        timelineEntries: deriveTimelineEntriesFromVisibleTurnItems({
+          visibleTurnItems,
+          optimisticMessages: [],
+        }),
+        latestRun: {
+          runId,
+          status: settled ? "completed" : "running",
+          startedAt: DateTime.formatIso(at(0)),
+          completedAt: settled ? DateTime.formatIso(at(6)) : null,
+        },
+        runningRunId: settled ? null : runId,
+        isWorking: !settled,
+        activeTurnStartedAt: settled ? null : DateTime.formatIso(at(0)),
+        expandedRunIds: new Set([runId]),
+        turnDiffSummaries: [],
+        supportsConversationRollback: false,
+      }).flatMap((row) =>
+        row.kind === "file-artifacts"
+          ? row.artifacts.map(({ path, kind, additions, target }) => [
+              path,
+              kind,
+              additions,
+              target.itemId,
+            ])
+          : [],
+      );
+
+    expect(artifacts(false)).toEqual([
+      ["/repo/b.ts", "modified", 2, "edit-b"],
+      ["/repo/a.ts", "modified", 3, "edit-a-again"],
+      ["/repo/d.ts", "modified", 5, "edit-d"],
+      ["/repo/moved.ts", "renamed", 7, "move-e"],
+    ]);
+    expect(artifacts(true)).toEqual([]);
+  });
+
+  it.each<[Partial<WorkLogEntry>, string]>([
+    [{ itemType: "command_execution", command: "pnpm build" }, "Ran step"],
+    [{ itemType: "file_change", changedFiles: ["src/a.ts"] }, "Edited step"],
+    // A verb in the past tense would claim success for steps that failed or still run.
+    [
+      { itemType: "command_execution", command: "pnpm build", toolLifecycleStatus: "failed" },
+      "step",
+    ],
+    [
+      { itemType: "file_change", changedFiles: ["src/a.ts"], toolLifecycleStatus: "inProgress" },
+      "step",
+    ],
+    [{ itemType: "web_search" }, "step"],
+  ])("labels a finished step in an open group: %o", (entry, label) => {
+    expect(
+      workEntryStepLabel(
+        {
+          id: "step",
+          createdAt: "2026-01-01T00:00:00Z",
+          label: "step",
+          tone: "tool",
+          toolLifecycleStatus: "completed",
+          ...entry,
+        },
+        "step",
+      ),
+    ).toBe(label);
+  });
+
+  it.each([
+    { times: [[0, 4_200]], label: "Thought for 4s" },
+    {
+      times: [
+        [0, 40_000],
+        [50_000, 85_000],
+      ],
+      label: "Thought for 1m 15s",
+    },
+    // Some providers stamp both ends with the same instant, or never finish a step.
+    { times: [[0, 0]], label: null },
+    {
+      times: [
+        [0, 4_000],
+        [5_000, null],
+      ],
+      label: null,
+    },
+  ])("labels thoughts lasting $times as $label", ({ times, label }) => {
+    const threadId = ThreadId.make("thought-thread");
+    const entries = times.map(([startedAt, completedAt], index): WorkLogEntry => {
+      const id = TurnItemId.make(`thought-${index}`);
+      return {
+        id,
+        createdAt: "2026-01-01T00:00:00Z",
+        label: "Thought",
+        tone: "thinking",
+        itemType: "reasoning",
+        projectedItem: {
+          position: index,
+          visibility: "local",
+          sourceThreadId: threadId,
+          sourceItemId: id,
+          item: {
+            id,
+            threadId,
+            runId: null,
+            nodeId: null,
+            providerThreadId: null,
+            providerTurnId: null,
+            nativeItemRef: null,
+            parentItemId: null,
+            ordinal: index,
+            status: "completed",
+            title: null,
+            startedAt: DateTime.makeUnsafe(startedAt!),
+            completedAt: completedAt == null ? null : DateTime.makeUnsafe(completedAt),
+            updatedAt: DateTime.makeUnsafe(0),
+            type: "reasoning",
+            text: "Weighing options",
+            streaming: false,
+          },
+        },
+      };
+    });
+    expect(thoughtDurationLabel(entries)).toBe(label);
   });
 
   it("keeps imported V1 turns folded once the thread's first V2 run starts", () => {

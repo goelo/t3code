@@ -1772,6 +1772,7 @@ const CHAT_MARKDOWN_COMPONENTS = {
       onRunShellCommand,
       inline,
       mathEnabled,
+      threadRef,
     } = use(ChatMarkdownRendererContext);
     const text = use(ChatMarkdownTextContext);
     const codeBlock = extractCodeBlock(children);
@@ -1838,6 +1839,17 @@ const CHAT_MARKDOWN_COMPONENTS = {
         onRunShellCommand={
           onRunShellCommand && !isStreaming && isClosedCodeFence(node, text, codeBlock.code)
             ? onRunShellCommand
+            : undefined
+        }
+        onOpenInPanel={
+          // An unclosed fence is still arriving or was cut by a collapsed preview.
+          threadRef && !isStreaming && isClosedCodeFence(node, text, codeBlock.code)
+            ? () =>
+                useRightPanelStore.getState().openSnippet(threadRef, {
+                  title: fenceTitle ?? language,
+                  language,
+                  code: codeBlock.code,
+                })
             : undefined
         }
         isStreaming={isStreaming}

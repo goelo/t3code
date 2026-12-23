@@ -1,5 +1,5 @@
 import { T, useGT } from "gt-react";
-import { PlayIcon, WrapTextIcon, CheckIcon, CopyIcon } from "lucide-react";
+import { PlayIcon, WrapTextIcon, CheckIcon, CopyIcon, PanelRightOpenIcon } from "lucide-react";
 import { toHtml } from "hast-util-to-html";
 import React, { use, useEffect, useState, type ReactNode } from "react";
 
@@ -64,19 +64,19 @@ export function MarkdownCodeBlockFrame({
   return (
     <Wrapper
       dir="ltr"
-      className="chat-markdown-codeblock my-[0.65rem] text-start overflow-hidden rounded-lg border border-border/70 bg-secondary leading-snug dark:border-transparent dark:bg-input/32"
+      className="chat-markdown-codeblock my-[0.65rem] text-start overflow-hidden rounded-xl border border-border bg-code"
       data-language={language}
       data-wrap={wrapped ? "true" : "false"}
     >
       <div
         {...headerProps}
         className={cn(
-          "chat-markdown-codeblock-header flex items-center justify-between gap-2 pt-1.5 pr-1.5 pb-0 pl-3 select-none",
+          "chat-markdown-codeblock-header flex h-9 items-center justify-between gap-2 border-b border-border bg-code-header pr-1.5 pl-4 select-none",
           headerProps?.className,
         )}
       >
         {title ?? (
-          <span className="inline-flex min-w-0 items-center gap-1.5 font-mono text-2xs">
+          <span className="inline-flex min-w-0 items-center gap-1.5 font-mono text-xs">
             <MarkdownCodeBlockTitleContent
               fenceTitle={fenceTitle}
               language={language}
@@ -100,7 +100,6 @@ function MarkdownCodeBlockTitleContent({
   language: string;
   theme: "light" | "dark";
 }) {
-  const gt = useGT();
   if (fenceTitle) {
     return (
       <>
@@ -111,23 +110,13 @@ function MarkdownCodeBlockTitleContent({
   }
 
   const fileName = syntheticFileNameForLanguageId(language);
-  if (!hasSpecificPierreIconForFileName(fileName)) {
-    return <span className="truncate">{language}</span>;
-  }
   return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <span
-            className="inline-flex shrink-0 rounded-sm"
-            aria-label={gt("Language: {language}", { language })}
-          />
-        }
-      >
+    <>
+      {hasSpecificPierreIconForFileName(fileName) ? (
         <PierreEntryIcon pathValue={fileName} kind="file" theme={theme} className="size-3.5" />
-      </TooltipTrigger>
-      <TooltipPopup side="top">{language}</TooltipPopup>
-    </Tooltip>
+      ) : null}
+      <span className="truncate">{language}</span>
+    </>
   );
 }
 
@@ -137,6 +126,7 @@ export function MarkdownCodeBlock({
   fenceTitle,
   theme,
   onRunShellCommand,
+  onOpenInPanel,
   isStreaming,
   viewToggle,
   canWrap = true,
@@ -148,6 +138,7 @@ export function MarkdownCodeBlock({
   fenceTitle: string | null;
   theme: "light" | "dark";
   onRunShellCommand?: ((command: string) => void) | undefined;
+  onOpenInPanel?: (() => void) | undefined;
   isStreaming: boolean;
   viewToggle?: ReactNode;
   canWrap?: boolean;
@@ -199,7 +190,11 @@ export function MarkdownCodeBlock({
           />
         }
       >
-        {copied ? <CheckIcon className="size-3" /> : <CopyIcon className="size-3" />}
+        {copied ? (
+          <CheckIcon className="size-3.5 text-success-foreground transition-[opacity,scale] duration-150 ease-out motion-safe:starting:scale-50 motion-safe:starting:opacity-0" />
+        ) : (
+          <CopyIcon className="size-3.5" />
+        )}
       </TooltipTrigger>
       <TooltipPopup side="top">{copyLabel}</TooltipPopup>
     </Tooltip>
@@ -244,7 +239,7 @@ export function MarkdownCodeBlock({
                   />
                 }
               >
-                <WrapTextIcon className="size-3" />
+                <WrapTextIcon className="size-3.5" />
               </TooltipTrigger>
               <TooltipPopup side="top">{wrapLabel}</TooltipPopup>
             </Tooltip>
@@ -262,7 +257,7 @@ export function MarkdownCodeBlock({
                   />
                 }
               >
-                <PlayIcon className="size-3" />
+                <PlayIcon className="size-3.5" />
               </TooltipTrigger>
               <TooltipPopup side="top">
                 <T>Run in terminal</T>
@@ -270,6 +265,26 @@ export function MarkdownCodeBlock({
             </Tooltip>
           ) : null}
           {viewToggle}
+          {onOpenInPanel ? (
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant="ghost-muted"
+                    size="icon-xs"
+                    onClick={onOpenInPanel}
+                    aria-label={gt("Open code in side panel")}
+                  />
+                }
+              >
+                <PanelRightOpenIcon className="size-3.5" />
+              </TooltipTrigger>
+              <TooltipPopup side="top">
+                <T>Open code in side panel</T>
+              </TooltipPopup>
+            </Tooltip>
+          ) : null}
           {copyButton}
         </span>
       }

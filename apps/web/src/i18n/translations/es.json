@@ -3143,10 +3143,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "en el ordenador que abrió esta página"
-      ]
+      "c": [" ", "en el ordenador que abrió esta página"]
     }
   ],
   "b2d53b4d1d48fbef": [
@@ -3158,10 +3155,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "· quien lo ejecute obtiene este acceso"
-      ]
+      "c": [" ", "· quien lo ejecute obtiene este acceso"]
     }
   ],
   "c54cc9c75db9dc58": "Aprueba solo un inicio de sesión que acabes de iniciar.",
@@ -3592,6 +3586,16 @@
   "c53bc5a4b0314342": "Elemento siguiente",
   "2950b1424a3cddf5": "Vuelve a conectarte a este entorno y abre de nuevo el contenido.",
   "ef638bf1479a5461": "El entorno devolvió una URL de contenido no válida.",
+  "080418e941a1538f": "Creado",
+  "a9ac4242dc7b15ab": "Eliminado",
+  "f68f85ce505d514b": "Renombrado",
+  "4f65c7515d66d945": "Editado",
+  "5cfc4abe748d781b": "Abrir el diff de {name}",
+  "db97f6bb050d08ee": "{operation}, {count, plural, one {{count} archivo más} many {{count} archivos más} other {{count} archivos más}}",
+  "b1687c7b2b91e569": "Abrir {name}",
+  "fb7cab9f53abaa38": "{count, plural, one {{count} archivo editado más} many {{count} archivos editados más} other {{count} archivos editados más}}",
+  "0fd38dc87c496be7": "Los {count} archivos modificados",
+  "6ebeff7fdbd4a749": "Ver el archivo completo",
   "262955d6eb632f9b": "La API del portapapeles no está disponible al copiar el enlace de invitado.",
   "f1a4f2b04cdbb4ef": "No se pudo copiar el enlace de invitado al portapapeles.",
   "cf3490a604e44d31": "No se pudo crear un enlace de invitado.",
@@ -3677,13 +3681,14 @@
     ". El agente puede usar ese vínculo tal cual; cambia su acceso en Ajustes → Entornos."
   ],
   "000b0df227182d39": "Otra dirección…",
-  "eb6e0584cf4a2a1d": "Lenguaje: {language}",
   "d76c606a3c519b78": "Desactivar ajuste de línea",
   "2b683498cee8c8a7": "Ajustar líneas",
   "7c1923203049d602": "Copiar código",
   "637817e4ff79c90e": "Acciones del bloque de código",
   "ebf3a2b1e314aa5f": "Ejecutar en la terminal",
+  "7adf9300f6d6251a": "Abrir el código en el panel lateral",
   "fe219642547fa0bf": "Ejecutar en la terminal",
+  "9209bc0810bb49b4": "Abrir el código en el panel lateral",
   "122a8512abc51180": "Detalles",
   "58c38c65c2783c5d": "Ruta completa",
   "f37e7d36b51c5b28": "Copiar ruta relativa",
@@ -3751,6 +3756,8 @@
   "6f8651e48261911a": "Razonamiento",
   "ac511f991a3c1fab": "Búsqueda web",
   "07e65dba2b16d3f7": "{count, plural, one {{path} y {count} más} other {{path} y {count} más}}",
+  "a265d829e76c30fb": "Se ejecutó {program}",
+  "5dd8b4ec09a2a182": "Editó {label}",
   "4d4981a1c5bd9728": "Ejecutando comando",
   "a078225c5f197cd2": "Comando fallido",
   "37ab148aaa486051": "Comando rechazado",
@@ -3759,7 +3766,7 @@
   "f0db8caadd8f120e": "Falló {program}",
   "9a4cc1d1df413b99": "Se rechazó {program}",
   "f2661cb679537d7c": "Se detuvo {program}",
-  "a265d829e76c30fb": "Se ejecutó {program}",
+  "4c36ab712143ad31": "Pensó durante {duration}",
   "3b8635b46a63c2f0": "Lo detuviste tras {duration}",
   "abebe26bc3e613e8": "Detuviste esta respuesta",
   "cf180966ebd1c307": "Trabajó durante {duration}",
@@ -5223,7 +5230,6 @@
   "ac18a5e35195a258": "Emuladores de Android",
   "94215375ea2558b8": "En ejecución",
   "f8a65d4d662389b0": "Detenido",
-  "b1687c7b2b91e569": "Abrir {name}",
   "4b4ef3f2e2ed2c56": "Iniciar {name}",
   "08098a6fb84e8a34": "Abrir",
   "c71a5080b2026870": "Iniciar",

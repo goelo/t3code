@@ -374,7 +374,7 @@ describe("MessagesTimeline work rows", () => {
         {...props}
         timelineEntries={[
           ...entries,
-          message("Streamed reply\n\n".repeat(40), { role: "assistant", runId }, "streamed"),
+          message("Streamed reply\n\n".repeat(20), { role: "assistant", runId }, "streamed"),
         ]}
       />,
     );

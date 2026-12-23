@@ -25,8 +25,15 @@ const RIGHT_PANEL_KINDS = [
   "pull-requests",
   "issue",
   "side-chat",
+  "snippet",
 ] as const;
 export type RightPanelKind = (typeof RIGHT_PANEL_KINDS)[number];
+
+/** Kinds that need no target, so a shortcut or menu can open them by name alone. */
+type DirectlyOpenedRightPanelKind = Exclude<
+  RightPanelKind,
+  "file" | "terminal" | "pull-request" | "issue" | "side-chat" | "snippet"
+>;
 
 export type PullRequestDetailTab = "summary" | "guide" | "timeline" | "code";
 
@@ -96,7 +103,11 @@ export type RightPanelSurface =
       key: string;
       url?: string;
     }
-  | { id: `side-chat:${string}`; kind: "side-chat"; threadId: ThreadId };
+  | { id: `side-chat:${string}`; kind: "side-chat"; threadId: ThreadId }
+  /** A code block opened from the conversation. Session state: the message still holds the code. */
+  | { id: `snippet:${string}`; kind: "snippet"; title: string; language: string; code: string };
+
+export type SnippetSurface = Extract<RightPanelSurface, { kind: "snippet" }>;
 
 const RIGHT_PANEL_STORAGE_KEY = "t3code:right-panel-state:v2";
 const RIGHT_PANEL_STORAGE_VERSION = 15;
@@ -152,11 +163,9 @@ interface RightPanelStoreState {
     expectedUserActionRevision: number,
     activateExisting?: boolean,
   ) => boolean;
-  open: (
-    ref: ScopedThreadRef,
-    kind: Exclude<RightPanelKind, "file" | "terminal" | "pull-request" | "issue" | "side-chat">,
-  ) => void;
+  open: (ref: ScopedThreadRef, kind: DirectlyOpenedRightPanelKind) => void;
   openSideChat: (ref: ScopedThreadRef, threadId: ThreadId) => void;
+  openSnippet: (ref: ScopedThreadRef, snippet: Omit<SnippetSurface, "id" | "kind">) => void;
   openDevice: (ref: ScopedThreadRef, target: DeviceTabTarget, automatic?: boolean) => void;
   renameDevice: (ref: ScopedThreadRef, surfaceId: string, title: string) => void;
   openBrowser: (ref: ScopedThreadRef, tabId: string | null) => void;
@@ -219,10 +228,7 @@ interface RightPanelStoreState {
   close: (ref: ScopedThreadRef) => void;
   setMaximized: (ref: ScopedThreadRef, maximized: boolean) => void;
   toggleVisibility: (ref: ScopedThreadRef) => void;
-  toggle: (
-    ref: ScopedThreadRef,
-    kind: Exclude<RightPanelKind, "file" | "terminal" | "pull-request" | "issue" | "side-chat">,
-  ) => void;
+  toggle: (ref: ScopedThreadRef, kind: DirectlyOpenedRightPanelKind) => void;
   setThreadPanelOpen: (
     ref: ScopedThreadRef,
     presentation: ThreadPanelPresentation,
@@ -238,16 +244,14 @@ const EMPTY_THREAD_STATE: ThreadRightPanelState = {
   surfaces: [],
 };
 
+// The thread details card stays hidden until it is opened, so the chat has the whole canvas.
 const DEFAULT_THREAD_PANEL_VISIBILITY: ThreadPanelVisibility = {
-  inlineOpen: true,
+  inlineOpen: false,
   popoverOpen: false,
 };
 
 const singletonSurface = (
-  kind: Exclude<
-    RightPanelKind,
-    "file" | "preview" | "terminal" | "pull-request" | "issue" | "side-chat"
-  >,
+  kind: Exclude<DirectlyOpenedRightPanelKind, "preview">,
 ): RightPanelSurface => {
   switch (kind) {
     case "diff":
@@ -372,6 +376,19 @@ const withoutReveal = (surface: RightPanelSurface): RightPanelSurface => {
   return rest;
 };
 
+const withoutSnippets = (state: ThreadRightPanelState): ThreadRightPanelState => {
+  const surfaces = state.surfaces.filter((surface) => surface.kind !== "snippet");
+  if (surfaces.length === state.surfaces.length) return state;
+  return {
+    ...state,
+    surfaces,
+    isOpen: state.isOpen && surfaces.length > 0,
+    activeSurfaceId: surfaces.some((surface) => surface.id === state.activeSurfaceId)
+      ? state.activeSurfaceId
+      : (surfaces[0]?.id ?? null),
+  };
+};
+
 const upsertSurface = (
   current: ThreadRightPanelState,
   surface: RightPanelSurface,
@@ -414,7 +431,7 @@ const updateThreadPanelVisibilityMap = (
 ): Record<string, ThreadPanelVisibility> => {
   const current = byThreadKey[threadKey] ?? DEFAULT_THREAD_PANEL_VISIBILITY;
   const next = updater(current);
-  if (next.inlineOpen && !next.popoverOpen) {
+  if (!next.inlineOpen && !next.popoverOpen) {
     if (!(threadKey in byThreadKey)) return byThreadKey;
     const { [threadKey]: _removed, ...rest } = byThreadKey;
     return rest;
@@ -708,8 +725,8 @@ export function migratePersistedRightPanelState(persistedState: unknown): {
             persistedState.threadPanelVisibilityByThreadKey as Record<string, unknown>,
           ).flatMap(([threadKey, value]) => {
             if (!value || typeof value !== "object" || !("inlineOpen" in value)) return [];
-            return value.inlineOpen === false
-              ? [[threadKey, { inlineOpen: false, popoverOpen: false }]]
+            return value.inlineOpen === true
+              ? [[threadKey, { inlineOpen: true, popoverOpen: false }]]
               : [];
           }),
         )
@@ -820,6 +837,19 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
         set((state) =>
           userAction(state, scopedThreadKey(ref), (current) =>
             upsertSurface(current, { id: `side-chat:${threadId}`, kind: "side-chat", threadId }),
+          ),
+        ),
+      openSnippet: (ref, { title, language, code }) =>
+        set((state) =>
+          userAction(state, scopedThreadKey(ref), (current) =>
+            // The content is the identity, so reopening a closed snippet finds its own tab.
+            upsertSurface(current, {
+              id: `snippet:${JSON.stringify([title, language, code])}`,
+              kind: "snippet",
+              title,
+              language,
+              code,
+            }),
           ),
         ),
       renameDevice: (ref, surfaceId, title) =>
@@ -1296,21 +1326,16 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
       ),
       partialize: (state) => ({
         byThreadKey: Object.fromEntries(
-          Object.entries(state.byThreadKey).flatMap(([threadKey, threadState]) =>
-            isPullRequestsPanelKey(threadKey)
-              ? []
-              : [
-                  [
-                    threadKey,
-                    { ...threadState, surfaces: threadState.surfaces.map(withoutReveal) },
-                  ],
-                ],
-          ),
+          Object.entries(state.byThreadKey).flatMap(([threadKey, threadState]) => {
+            if (isPullRequestsPanelKey(threadKey)) return [];
+            const kept = withoutSnippets(threadState);
+            return [[threadKey, { ...kept, surfaces: kept.surfaces.map(withoutReveal) }]];
+          }),
         ),
         threadPanelVisibilityByThreadKey: Object.fromEntries(
           Object.entries(state.threadPanelVisibilityByThreadKey).flatMap(
             ([threadKey, visibility]) =>
-              visibility.inlineOpen ? [] : [[threadKey, { inlineOpen: false, popoverOpen: false }]],
+              visibility.inlineOpen ? [[threadKey, { inlineOpen: true, popoverOpen: false }]] : [],
           ),
         ),
       }),

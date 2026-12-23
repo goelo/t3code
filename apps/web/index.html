@@ -122,6 +122,20 @@
               chrome: "oklch(0.225975 0.031062 293.741)",
             },
           },
+          "t3-claude": {
+            light: {
+              background: "#faf9f5",
+              foreground: "#141413",
+              accent: "#d97757",
+              chrome: "#faf9f5",
+            },
+            dark: {
+              background: "#262624",
+              foreground: "#ecece8",
+              accent: "#d97757",
+              chrome: "#262624",
+            },
+          },
         };
         const BUILT_IN_THEME_MODES = Object.fromEntries(
           Object.entries(BUILT_IN_THEME_PALETTES).map(([id, palettes]) => [
@@ -138,6 +152,7 @@
           "ocean",
           "ember",
           "iris",
+          "t3-claude",
           "t3-chat-dark",
           "t3-grove",
           "t3-ocean",

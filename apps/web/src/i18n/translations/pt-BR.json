@@ -3143,10 +3143,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "no computador que abriu esta página"
-      ]
+      "c": [" ", "no computador que abriu esta página"]
     }
   ],
   "b2d53b4d1d48fbef": [
@@ -3158,10 +3155,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "· quem executar recebe este acesso"
-      ]
+      "c": [" ", "· quem executar recebe este acesso"]
     }
   ],
   "c54cc9c75db9dc58": "Aprove apenas um login que você acabou de iniciar.",
@@ -3592,6 +3586,16 @@
   "c53bc5a4b0314342": "Próxima mídia",
   "2950b1424a3cddf5": "Reconecte-se a este ambiente e abra a mídia novamente.",
   "ef638bf1479a5461": "O ambiente retornou uma URL de mídia inválida.",
+  "080418e941a1538f": "Criado",
+  "a9ac4242dc7b15ab": "Excluído",
+  "f68f85ce505d514b": "Renomeado",
+  "4f65c7515d66d945": "Editado",
+  "5cfc4abe748d781b": "Abrir o diff de {name}",
+  "db97f6bb050d08ee": "{operation}, {count, plural, one {mais {count} arquivo} many {mais {count} arquivos} other {mais {count} arquivos}}",
+  "b1687c7b2b91e569": "Abrir {name}",
+  "fb7cab9f53abaa38": "{count, plural, one {Mais {count} arquivo editado} many {Mais {count} arquivos editados} other {Mais {count} arquivos editados}}",
+  "0fd38dc87c496be7": "Todos os {count} arquivos alterados",
+  "6ebeff7fdbd4a749": "Ver o arquivo completo",
   "262955d6eb632f9b": "A API da área de transferência não está disponível ao copiar o link de convidado.",
   "f1a4f2b04cdbb4ef": "Falha ao copiar o link de convidado para a área de transferência.",
   "cf3490a604e44d31": "Não foi possível criar um link de convidado.",
@@ -3677,13 +3681,14 @@
     ". O agente pode usar esse vínculo como está; altere o acesso em Configurações → Ambientes."
   ],
   "000b0df227182d39": "Outro endereço…",
-  "eb6e0584cf4a2a1d": "Linguagem: {language}",
   "d76c606a3c519b78": "Desativar quebra de linha",
   "2b683498cee8c8a7": "Quebrar linhas",
   "7c1923203049d602": "Copiar código",
   "637817e4ff79c90e": "Ações do bloco de código",
   "ebf3a2b1e314aa5f": "Executar no terminal",
+  "7adf9300f6d6251a": "Abrir o código no painel lateral",
   "fe219642547fa0bf": "Executar no terminal",
+  "9209bc0810bb49b4": "Abrir o código no painel lateral",
   "122a8512abc51180": "Detalhes",
   "58c38c65c2783c5d": "Caminho completo",
   "f37e7d36b51c5b28": "Copiar caminho relativo",
@@ -3752,6 +3757,8 @@
   "6f8651e48261911a": "Raciocínio",
   "ac511f991a3c1fab": "Pesquisa na web",
   "07e65dba2b16d3f7": "{count, plural, one {{path} e mais {count}} other {{path} e mais {count}}}",
+  "a265d829e76c30fb": "Executou {program}",
+  "5dd8b4ec09a2a182": "Editou {label}",
   "4d4981a1c5bd9728": "Executando comando",
   "a078225c5f197cd2": "Comando com falha",
   "37ab148aaa486051": "Comando recusado",
@@ -3760,7 +3767,7 @@
   "f0db8caadd8f120e": "{program} falhou",
   "9a4cc1d1df413b99": "{program} recusado",
   "f2661cb679537d7c": "{program} interrompido",
-  "a265d829e76c30fb": "Executou {program}",
+  "4c36ab712143ad31": "Pensou por {duration}",
   "3b8635b46a63c2f0": "Você parou após {duration}",
   "abebe26bc3e613e8": "Você parou esta resposta",
   "cf180966ebd1c307": "Trabalhou por {duration}",
@@ -5223,7 +5230,6 @@
   "ac18a5e35195a258": "Emuladores Android",
   "94215375ea2558b8": "Em execução",
   "f8a65d4d662389b0": "Parado",
-  "b1687c7b2b91e569": "Abrir {name}",
   "4b4ef3f2e2ed2c56": "Iniciar {name}",
   "08098a6fb84e8a34": "Abrir",
   "c71a5080b2026870": "Iniciar",

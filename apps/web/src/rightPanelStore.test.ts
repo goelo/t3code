@@ -57,6 +57,41 @@ describe("rightPanelStore", () => {
     );
   });
 
+  it("reuses a code block's tab, and drops code block tabs on reload", async () => {
+    const snippet = { title: "ts", language: "ts", code: "const a = 1;" };
+    const store = useRightPanelStore.getState();
+    store.openFile(refA, "src/app.ts");
+    store.openSnippet(refA, snippet);
+    store.openSnippet(refA, { ...snippet, code: "const b = 2;" });
+    store.openSnippet(refA, snippet);
+    store.openSnippet(refB, snippet);
+    const panel = (ref: typeof refA) =>
+      selectThreadRightPanelState(useRightPanelStore.getState().byThreadKey, ref);
+    expect(panel(refA).surfaces.map(({ kind }) => kind)).toEqual(["file", "snippet", "snippet"]);
+    expect(
+      selectActiveRightPanelSurface(useRightPanelStore.getState().byThreadKey, refA),
+    ).toMatchObject(snippet);
+
+    await reloadRightPanelStore();
+    expect(panel(refA)).toMatchObject({ isOpen: true, activeSurfaceId: "file:src/app.ts" });
+    expect(panel(refA).surfaces).toHaveLength(1);
+    expect(panel(refB)).toMatchObject({ isOpen: false, activeSurfaceId: null, surfaces: [] });
+  });
+
+  it("keeps one closed entry for a code block that is opened and closed again", () => {
+    const snippet = { title: "ts", language: "ts", code: "const a = 1;" };
+    const store = useRightPanelStore.getState();
+    for (let round = 0; round < 2; round += 1) {
+      store.openSnippet(refA, snippet);
+      const { activeSurfaceId } = selectThreadRightPanelState(
+        useRightPanelStore.getState().byThreadKey,
+        refA,
+      );
+      store.closeSurface(refA, activeSurfaceId!);
+    }
+    expect(useClosedViewStore.getState().entries).toHaveLength(1);
+  });
+
   it("records single and bulk tab closes, newest first", () => {
     const store = useRightPanelStore.getState();
     const pr = pullRequestSurface({
@@ -700,7 +735,7 @@ describe("rightPanelStore", () => {
     ).toEqual({
       byThreadKey: {},
       threadPanelVisibilityByThreadKey: {
-        "env-1:thread-A": { inlineOpen: false, popoverOpen: false },
+        "env-1:thread-B": { inlineOpen: true, popoverOpen: false },
       },
     });
   });
@@ -714,7 +749,19 @@ describe("rightPanelStore", () => {
         useRightPanelStore.getState().threadPanelVisibilityByThreadKey,
         refA,
       ),
-    ).toEqual({ inlineOpen: true, popoverOpen: false });
+    ).toEqual({ inlineOpen: false, popoverOpen: false });
+  });
+
+  it("hides the thread details card until a thread opens it, and remembers that", async () => {
+    const inlineOpen = (ref: typeof refA) =>
+      selectThreadPanelVisibility(
+        useRightPanelStore.getState().threadPanelVisibilityByThreadKey,
+        ref,
+      ).inlineOpen;
+    expect(inlineOpen(refA)).toBe(false);
+    useRightPanelStore.getState().toggleThreadPanel(refA, "inline");
+    await reloadRightPanelStore();
+    expect([inlineOpen(refA), inlineOpen(refB)]).toEqual([true, false]);
   });
 
   it("keeps an open popover visible by promoting it to inline when the real panel closes", () => {

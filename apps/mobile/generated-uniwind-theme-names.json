@@ -8,5 +8,7 @@
   "ember-light",
   "ember-dark",
   "iris-light",
-  "iris-dark"
+  "iris-dark",
+  "t3-claude-light",
+  "t3-claude-dark"
 ]

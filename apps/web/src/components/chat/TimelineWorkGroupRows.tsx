@@ -1,5 +1,5 @@
 import { TimelinePendingApprovalRow } from "./TimelinePendingApprovalRow";
-import { WorkLogButton, WorkLogList, WorkLogRow } from "./WorkLog";
+import { WorkLogButton, WorkLogList, workLogPillClassName, WorkLogRow } from "./WorkLog";
 import type { WorktreeSetupSnapshot } from "@t3tools/contracts";
 import { type ToolActivityIcon } from "@t3tools/contracts";
 import {
@@ -449,24 +449,32 @@ export function ThinkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind:
   // A failed group keeps this disclosure while an approval waits, but nothing is thinking then.
   const live = ctx.pendingApprovals.size === 0;
   const activity = (
-    <LiveActivityRow
-      label={
-        (providerStartingLabel === null ? null : m(providerStartingLabel)) ??
-        row.label ??
-        liveAnswerPreview ??
-        gt("Thinking")
-      }
-      iconName="brain"
-      active={live}
-      shimmer={live}
-    />
+    <>
+      {live ? <Spinner size="sm" tone="muted" role="presentation" aria-hidden /> : null}
+      <LiveActivityRow
+        label={
+          (providerStartingLabel === null ? null : m(providerStartingLabel)) ??
+          row.label ??
+          liveAnswerPreview ??
+          gt("Thinking")
+        }
+        {...(live ? {} : { iconName: "brain" as const })}
+        active={live}
+        shimmer={live}
+      />
+    </>
   );
   const { groupId } = row;
-  if (groupId === undefined) return activity;
+  if (groupId === undefined) {
+    return <div className={cn(workLogPillClassName, "mx-1")}>{activity}</div>;
+  }
   return (
     <button
       type="button"
-      className="group/live-work flex min-h-6 w-full max-w-full cursor-pointer items-center rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70"
+      className={cn(
+        workLogPillClassName,
+        "group/live-work mx-1 cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70",
+      )}
       aria-expanded={row.expanded === true}
       onClick={() => ctx.onToggleWorkGroup(groupId, row.id)}
     >
@@ -608,8 +616,9 @@ export function LiveWorkEntryTimelineRow({
     <button
       type="button"
       className={cn(
-        "group/live-work flex w-full max-w-full cursor-pointer rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70",
-        thoughtLine ? "flex-col items-start" : "min-h-6 items-center",
+        workLogPillClassName,
+        "group/live-work mx-1 cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70",
+        thoughtLine && "flex-col items-start",
       )}
       aria-label={
         failed
@@ -728,7 +737,10 @@ function WorkGroupHeader(props: {
         <ToolActivityIconView
           icon={props.toolIcon}
           fallbackName={props.iconName}
-          className="size-4 shrink-0 stroke-2 text-icon-muted"
+          className={cn(
+            "size-4 shrink-0 stroke-2",
+            props.failed ? failedToolIconClassName : "text-icon-muted",
+          )}
           muted
         />
       }

@@ -103,7 +103,7 @@ export function SidebarRecentHeader({ label }: { readonly label: string }) {
     <SortableSidebarMarker
       marker="recent-header"
       data-testid="sidebar-recent-header"
-      className="mx-0.5 flex h-8 items-center px-2 text-xs font-medium text-sidebar-muted-foreground"
+      className="mx-0.5 flex h-8 items-center px-2 text-sm font-medium text-sidebar-muted-foreground"
     >
       {label}
     </SortableSidebarMarker>
@@ -163,7 +163,13 @@ export function SidebarSectionHeader(props: {
     <SortableSidebarMarker
       marker={props.marker}
       data-testid={`sidebar-${props.marker}`}
-      className={cn("relative mx-0.5 h-8 rounded-md", stage?.className, props.className)}
+      className={cn(
+        "relative mx-0.5 h-8 rounded-md",
+        stage?.className,
+        stage &&
+          "[html[data-theme-id=t3-claude]_&]:bg-transparent [html[data-theme-id=t3-claude]_&]:text-sidebar-muted-foreground",
+        props.className,
+      )}
     >
       <CollapsibleSectionHeader
         data-sidebar-row={`shelf:${shelf}`}
@@ -182,7 +188,7 @@ export function SidebarSectionHeader(props: {
         accessory={<span className="font-normal tabular-nums">{props.count}</span>}
       >
         <span className="flex items-center gap-1.5">
-          {Icon ? <Icon aria-hidden className="size-3.5 shrink-0" /> : null}
+          {Icon ? <Icon aria-hidden className="size-4 shrink-0" /> : null}
           <span className="truncate">{props.label}</span>
         </span>
       </CollapsibleSectionHeader>
