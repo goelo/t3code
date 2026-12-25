@@ -53,6 +53,43 @@ describe("applyAppearanceFontVariables", () => {
     }
   });
 
+  it("keeps a theme's own conversation font when an interface font is chosen", () => {
+    const root = document.documentElement;
+    const style = root.getAttribute("style");
+    const themeId = root.dataset.themeId;
+    const readingFont = () => {
+      const probe = document.createElement("div");
+      probe.style.fontFamily = "var(--font-reading)";
+      document.body.append(probe);
+      try {
+        return getComputedStyle(probe).fontFamily;
+      } finally {
+        probe.remove();
+      }
+    };
+    try {
+      applyAppearanceFontVariables(root, {
+        sans: "Verdana",
+        code: "",
+        composer: "",
+        sizeInterface: 16,
+        sizePrompt: 14,
+        sizeCode: 13,
+        smoothing: true,
+        separate: false,
+      });
+      delete root.dataset.themeId;
+      expect(readingFont()).toMatch(/^Verdana,/);
+      root.dataset.themeId = "t3-claude";
+      expect(readingFont()).toMatch(/^Charter,.*"Songti SC"/);
+    } finally {
+      if (style === null) root.removeAttribute("style");
+      else root.setAttribute("style", style);
+      if (themeId === undefined) delete root.dataset.themeId;
+      else root.dataset.themeId = themeId;
+    }
+  });
+
   it("widens the numbered-list gutter only when the interface font's marker would clip", () => {
     const root = document.documentElement;
     const style = root.getAttribute("style");
