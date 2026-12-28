@@ -289,8 +289,11 @@ export function makeAntigravityAcpAdapterFlavor(
     compactViaAdvertisedCommand: true,
     requiresSignIn: isAntigravitySignInRequiredError,
     checksVersionAtHandshake: true,
-    // Antigravity can leave a prompt open without updates; long tools and approvals pause this.
-    promptInactivityTimeout: "15 minutes",
+    // Antigravity can leave a prompt open during long thinking or repeated 5m API stream retries;
+    // long tools, background tasks, and approvals pause this, and retiring a hung prompt resets
+    // the native session so the next message recovers with thread context instead of hanging again.
+    promptInactivityTimeout: "45 minutes",
+    breakThreadOnPromptInactivity: true,
     reportsPerTurnPromptUsage: true,
     geminiPromptUsage: true,
     ...(profileDirectory === undefined

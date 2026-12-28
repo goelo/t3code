@@ -627,6 +627,7 @@ const makePromptInactivityHarness = Effect.fnUntraced(function* (input: {
   ) => AcpSessionRuntime.AcpSessionRuntime["Service"]["prompt"];
   readonly cancelled?: Deferred.Deferred<void>;
   readonly followAgentWorkState?: boolean;
+  readonly breakThreadOnPromptInactivity?: boolean;
   readonly sessionScope?: Scope.Scope;
 }) {
   const childProcessSpawner = yield* ChildProcessSpawner.ChildProcessSpawner;
@@ -638,6 +639,9 @@ const makePromptInactivityHarness = Effect.fnUntraced(function* (input: {
       driver: ACP_TEST_DRIVER,
       capabilities: AcpProviderCapabilitiesV2,
       promptInactivityTimeout: "15 minutes",
+      ...(input.breakThreadOnPromptInactivity === true
+        ? { breakThreadOnPromptInactivity: true }
+        : {}),
       ...(input.followAgentWorkState === true ? { followAgentWorkState: true } : {}),
       makeRuntime: makeMockRuntime({
         childProcessSpawner,
@@ -689,6 +693,10 @@ const makePromptInactivityHarness = Effect.fnUntraced(function* (input: {
   return {
     runtime,
     natives,
+    threadId,
+    instanceId,
+    modelSelection,
+    runtimePolicy,
     providerThread,
     startTurn,
     /** A turn still running makes the next start fail, without waiting on time. */
@@ -5549,6 +5557,78 @@ describe("AcpAdapterV2", () => {
       assert.equal(next?.status, "completed");
       assert.lengthOf(harness.natives, 2);
     }).pipe(Effect.provide(layerTest)),
+  );
+
+  it.effect(
+    "marks the thread broken on inactivity timeout when configured so recovery uses a fresh session",
+    () =>
+      Effect.gen(function* () {
+        const harness = yield* makePromptInactivityHarness({
+          breakThreadOnPromptInactivity: true,
+          environment: (runtimeOrdinal) =>
+            runtimeOrdinal === 1 ? { T3_ACP_HANG_PROMPT_FOREVER: "1" } : {},
+        });
+        yield* harness.startTurn(1);
+        yield* TestClock.adjust("15 minutes");
+        const retiredEvents = Array.from(
+          yield* harness.runtime.events.pipe(
+            Stream.takeUntil((event) => event.type === "turn.terminal"),
+            Stream.runCollect,
+          ),
+        );
+        const silent = retiredEvents.at(-1);
+        if (silent?.type !== "turn.terminal" || silent.status !== "failed") {
+          return assert.fail("expected a failed terminal");
+        }
+        assert.equal(silent.threadDisposition, "broken");
+        assert.include(silent.failure?.message, "reset the agent session");
+        const brokenThread = retiredEvents.findLast(
+          (event) => event.type === "provider_thread.updated",
+        );
+        assert.equal(
+          brokenThread?.type === "provider_thread.updated"
+            ? brokenThread.providerThread.status
+            : null,
+          "error",
+        );
+
+        // The broken native session is rejected on resume, and recovery creates a fresh session.
+        const resumed = yield* Effect.result(
+          harness.runtime.resumeThread({
+            threadId: harness.threadId,
+            providerThread: { ...harness.providerThread, status: "error" },
+            modelSelection: harness.modelSelection,
+            runtimePolicy: harness.runtimePolicy,
+          }),
+        );
+        assert.equal(
+          resumed._tag === "Failure" ? resumed.failure._tag : null,
+          "ProviderAdapterResumeThreadError",
+        );
+
+        const replacement = yield* harness.runtime.ensureThread({
+          threadId: harness.threadId,
+          modelSelection: harness.modelSelection,
+          runtimePolicy: harness.runtimePolicy,
+          existingProviderThread: { ...harness.providerThread, nativeThreadRef: null },
+          forceNewNativeThread: true,
+        });
+        assert.equal(replacement.id, harness.providerThread.id);
+        assert.lengthOf(harness.natives, 2);
+
+        yield* harness.runtime.startTurn(
+          makeTurnInput({
+            threadId: harness.threadId,
+            providerThread: replacement,
+            instanceId: harness.instanceId,
+            runtimePolicy: harness.runtimePolicy,
+            now: yield* DateTime.now,
+            ordinal: 2,
+          }),
+        );
+        const [recovered] = yield* harness.terminals(1);
+        assert.equal(recovered?.status, "completed");
+      }).pipe(Effect.provide(layerTest)),
   );
 
   // regression: #34160 a turn failed as silent right after the computer woke from sleep

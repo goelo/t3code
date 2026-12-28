@@ -662,6 +662,11 @@ export interface AcpAdapterV2Flavor {
    * agent request, tool or subagent is open, and replaces the agent before the next turn.
    */
   readonly promptInactivityTimeout?: Duration.Input;
+  /**
+   * Marks the provider thread broken when `promptInactivityTimeout` retires a hung prompt,
+   * so the next message recovers in a fresh native session instead of reloading a stuck one.
+   */
+  readonly breakThreadOnPromptInactivity?: boolean;
   /** Grok can retain task_already_running until process exit. */
   readonly restartRuntimeAfterInterrupt?: boolean;
   /** Prompt failures after which the agent process keeps failing until replaced. */
@@ -8700,6 +8705,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
         ) {
           if (openAgentRequests.size > 0) return true;
           if ((yield* Ref.get(pendingRuntimeRequests)).size > 0) return true;
+          if ((yield* Ref.get(runningBackgroundTaskIds)).size > 0) return true;
           for (const tool of context.tools.values()) {
             const status = toolStatus(tool.status);
             if (status === "pending" || status === "running" || status === "waiting") return true;
@@ -8733,19 +8739,27 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
               }
               context.inactivityWatchdog = undefined;
               openAgentRequests.clear();
+              const carryover = yield* Ref.getAndSet(carryoverSubagents, null);
               yield* quarantineNativeTransportAtGeneration(generation);
               yield* advanceRuntimeCallbackGeneration;
               yield* Ref.set(runtimeRestartRequired, true);
+              yield* quarantineStoppedRun();
               yield* cancelPendingRuntimeRequests();
+              yield* terminalizeCarryoverSubagents(carryover);
               yield* terminalizeOpenForegroundTools(context, "failed");
               const minutes = Math.max(1, Math.round(timeoutMillis / 60_000));
+              const breakThread = flavor.breakThreadOnPromptInactivity === true;
+              const harness = flavor.runtimeHarness ?? driver;
               yield* finalizeTurn(
                 context,
                 "failed",
                 makeProviderFailure({
                   class: "provider_error",
-                  message: `${flavor.runtimeHarness ?? driver} sent nothing for ${minutes} ${minutes === 1 ? "minute" : "minutes"}, so T3 Code stopped the turn and restarted the agent. Send a message to continue.`,
+                  message: breakThread
+                    ? `${harness} sent nothing for ${minutes} ${minutes === 1 ? "minute" : "minutes"}, so T3 Code stopped the turn and reset the agent session. Send a message to continue with this thread's context.`
+                    : `${harness} sent nothing for ${minutes} ${minutes === 1 ? "minute" : "minutes"}, so T3 Code stopped the turn and restarted the agent. Send a message to continue.`,
                 }),
+                breakThread ? { threadDisposition: "broken" } : undefined,
               );
               return "retired" as const;
             }),

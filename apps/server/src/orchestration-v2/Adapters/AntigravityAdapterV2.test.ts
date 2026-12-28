@@ -154,6 +154,11 @@ describe("AntigravityAdapterV2 flavor", () => {
       outcome: { outcome: "selected", optionId: "opt-dev" },
     });
   });
+
+  it("uses a 45-minute inactivity timeout and marks the thread broken when retired", () => {
+    assert.equal(flavor.promptInactivityTimeout, "45 minutes");
+    assert.isTrue(flavor.breakThreadOnPromptInactivity);
+  });
 });
 
 const layerSession = Layer.mergeAll(
